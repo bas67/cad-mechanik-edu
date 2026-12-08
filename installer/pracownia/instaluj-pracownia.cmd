@@ -3,7 +3,7 @@ rem CAD Mechanik EDU - instalacja / aktualizacja w pracowni szkolnej
 rem Uruchom jako administrator albo jako skrypt startowy komputera (GPO). Plik Setup-AllUsers musi lezec obok tego skryptu.
 rem Parametry dodatkowe przekazywane do instalatora, np.:  instaluj-pracownia.cmd /NODESKTOP
 setlocal EnableExtensions
-set "VER=2.9.0"
+set "VER=2.9.1"
 set "SETUP=%~dp0CAD-Mechanik-EDU-%VER%-Setup-AllUsers-x64.exe"
 set "LOG=%ProgramData%\CAD-Mechanik-EDU-instalacja.log"
 

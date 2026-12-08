@@ -1,6 +1,9 @@
 # CAD Mechanik EDU — CHANGELOG
 
-## Nieopublikowane
+## 2.9.1 — Automatyczne połączenie edytora z kontem portalu
+- Edytor Web otwarty na tym samym serwerze co portal sam łączy się z CAD Cloud kontem zalogowanym w portalu – bez kopiowania tokenu; połączenie wraca po odświeżeniu strony, dopóki trwa sesja portalu.
+- Serwer wydaje edytorowi krótki token (12 h, jeden na sesję, opis „Edytor – sesja portalu”) tylko na żądanie POST z nagłówkiem X-CAD-Session z tej samej domeny; wylogowanie z portalu unieważnia ten token.
+- Znaczek Cloud w edytorze pokazuje imię i nazwisko połączonego konta.
 - Portal: tymczasowy tryb dla hostingu z open_basedir ograniczonym do katalogu strony – katalog danych w webroot tylko po jawnym CAD_EDU_DATA_IN_WEBROOT=1, z nazwą zaczynającą się od „_” (min. 8 znaków); portal sam zakłada w nim .htaccess blokujący dostęp i pokazuje administratorowi ostrzeżenie.
 - .htaccess blokuje także pliki SQLite -wal, -shm i -journal.
 

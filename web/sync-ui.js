@@ -116,7 +116,7 @@
     let q = state.projects.reduce((n, p) => n + p.jobs.length, 0),
       b = state.projects.filter(p => p.blocked).length;
     let status = !user ? 'Rozłączono' : online ? 'Online' : 'Offline / połączenie niepotwierdzone';
-    $('syncBadge').textContent = `Cloud: ${status}${user?' · '+q+' oczekuje':''}`;
+    $('syncBadge').textContent = `Cloud: ${status}${user?' · '+user.name+(q?' · '+q+' oczekuje':''):''}`;
     $('syncWho').textContent = user ? `${user.name} (${user.role}) · ${status}` :
       'Połącz konto tokenem z portalu CAD Cloud.';
     $('syncStatus').textContent = last;
@@ -197,11 +197,8 @@
     chosen = $('syncLocal').value;
     render();
   };
-  $('syncConnect').onclick = () => run(async () => {
-    let t = $('syncToken').value.trim();
-    $('syncToken').value = '';
-    if (!/^[a-f0-9]{64}$/.test(t)) throw Error('Wklej 64-znakowy token z CAD Cloud.');
-    let u = D?.sync ? await D.sync('connect', t, $('syncRemember').checked) : await browserApi(t, 'identity');
+  async function connectWith(t, remember) {
+    let u = D?.sync ? await D.sync('connect', t, remember) : await browserApi(t, 'identity');
     if (u.sync !== 2 || !Number.isInteger(u.id) || u.id < 1) throw Error('Serwer nie obsługuje wersji 2.2.');
     if (!D?.sync) {
       await lockAccount(u.id);
@@ -212,7 +209,38 @@
     chosen = '';
     online = true;
     await sync();
+  }
+  $('syncConnect').onclick = () => run(async () => {
+    let t = $('syncToken').value.trim();
+    $('syncToken').value = '';
+    if (!/^[a-f0-9]{64}$/.test(t)) throw Error('Wklej 64-znakowy token z CAD Cloud.');
+    await connectWith(t, $('syncRemember').checked);
   });
+  // 2.9.1: web editor on the portal's own server – connect automatically with the logged-in portal account.
+  async function sessionConnect() {
+    if (D?.sync || user || !/^https?:$/.test(location.protocol)) return false;
+    let r;
+    try {
+      r = await fetch(new URL('cloud.php?api=session-token', location.href), {
+        method: 'POST',
+        headers: {
+          'X-CAD-Session': '1'
+        },
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(8000)
+      });
+    } catch {
+      return false;
+    }
+    if (!r.ok) return false;
+    let j = await r.json().catch(() => null);
+    if (!/^[a-f0-9]{64}$/.test(j?.token || '')) return false;
+    await connectWith(j.token, false);
+    last = 'Połączono automatycznie kontem zalogowanym w portalu.';
+    return true;
+  }
   $('syncDisconnect').onclick = () => run(async () => {
     if (!confirm('Rozłączyć konto? Kolejka i kopie pozostaną lokalnie na tym urządzeniu.')) return;
     if (D?.sync) await D.sync('disconnect');
@@ -372,6 +400,14 @@
       } else {
         $('syncRememberWrap').hidden = true;
         $('syncBrowserNote').hidden = false;
+        busy = true;
+        try {
+          await sessionConnect();
+        } catch (e) {
+          last = e.message;
+        } finally {
+          busy = false;
+        }
       }
     } catch (e) {
       last = e.message;

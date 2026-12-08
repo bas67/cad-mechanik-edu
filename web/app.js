@@ -4565,7 +4565,7 @@ try {
 setTool('select');
 refresh();
 updateCommandHint();
-log('CAD Mechanik EDU 2.9.0 — wpisz HELP lub naciśnij F1.');
+log('CAD Mechanik EDU 2.9.1 — wpisz HELP lub naciśnij F1.');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js')
   .catch(e => log('Tryb offline PWA niedostępny: ' + e.message));
 

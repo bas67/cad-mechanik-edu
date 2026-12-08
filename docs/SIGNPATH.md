@@ -35,8 +35,8 @@ bez ostrzeżenia „Nieznany wydawca”. Wydawcą w oknie Windows będzie „Sig
 ## 2. Pierwsze wydanie (bez podpisu – wymagane przed zgłoszeniem)
 
 ```bash
-git tag v2.9.0
-git push origin v2.9.0
+git tag v2.9.1
+git push origin v2.9.1
 ```
 Workflow utworzy **szkic wydania** (Releases) z instalatorami, paczkami Linux, skryptami pracowni i `SHA256SUMS.txt`.
 Sprawdź pliki i kliknij **Publish release**.
