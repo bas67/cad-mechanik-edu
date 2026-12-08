@@ -28,6 +28,27 @@ Uwaga – serwer za proxy (np. Cloudflare „Flexible SSL”): PHP musi widzieć
 inaczej feed aktualizacji zwraca 403, a portal odrzuca logowanie. Ustaw „Full (strict)” SSL albo
 przekazanie HTTPS w konfiguracji serwera (aplikacja celowo nie ufa nagłówkom X-Forwarded-*).
 
+### Hosting z ograniczeniem `open_basedir`
+
+Jeśli portal pokazuje `open_basedir restriction in effect … is not within the allowed path(s)`, hosting pozwala PHP
+pracować tylko w katalogu strony. **Docelowo** dopisz katalog danych do `open_basedir` w panelu albo poproś o to pomoc techniczną.
+
+**Tymczasowo** (Apache/LiteSpeed) baza może leżeć w podkatalogu strony:
+
+1. Utwórz katalog o losowej nazwie zaczynającej się od `_` (min. 8 znaków po nim), np. `_dane-k7q2m9xw4tr8hn3p`, uprawnienia 700.
+2. W `.htaccess`:
+   ```
+   SetEnv CAD_EDU_DATA_DIR /home/KONTO/public_html/cad/_dane-TWOJA_NAZWA
+   SetEnv CAD_EDU_DATA_IN_WEBROOT 1
+   ```
+3. Portal sam zakłada w tym katalogu `.htaccess` z `Require all denied` i pusty `index.html` (bez nich nie startuje),
+   a administrator widzi ostrzeżenie o trybie tymczasowym.
+4. **Sprawdź:** `https://twoj-adres/_dane-TWOJA_NAZWA/cad-education.sqlite` musi zwracać **403**.
+5. Po zmianie `open_basedir` przenieś `cad-education.sqlite` (i ewentualne `-wal`, `-shm`) poza `public_html`,
+   zmień `CAD_EDU_DATA_DIR` i usuń `CAD_EDU_DATA_IN_WEBROOT`.
+
+Na nginx tego trybu nie używaj (brak `.htaccess`); dodaj `location ~ /_ { deny all; }` albo trzymaj dane poza webroot.
+
 ## 2. Klucz wydawcy aktualizacji (jednorazowo, na Twoim komputerze)
 
 ```powershell
