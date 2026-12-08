@@ -200,6 +200,28 @@ th {
   margin: 10px 0
 }
 
+a.preview {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 8px 0
+}
+
+a.preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0f1720
+}
+
+@media print {
+  a.preview img {
+    border-color: #999
+  }
+}
+
 .pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere
