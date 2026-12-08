@@ -163,9 +163,9 @@
           "de": "Bemaßung, Toleranzen und Passungen"
         },
         "body": {
-          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. Wymiary nie są asocjacyjne. Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
-          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. Dimensions are non-associative. Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
-          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. Maße sind nicht assoziativ. Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
+          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
+          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
+          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. Maße sind assoziativ: eine an Objektpunkten (Endpunkt, Mitte, Zentrum) gesetzte Bemaßung folgt dem Objekt beim Verschieben, Bearbeiten mit Griffen und Ändern des Radius; wird das Objekt gelöscht, bleibt die Bemaßung ohne Verknüpfung erhalten (🔗 in EIGENSCHAFTEN). Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
         },
         "example": "DIMH 0,0 100,0 0,-12\nDIMANGLE 0,0 40,0 30,30 20",
         "steps": null,
@@ -180,9 +180,9 @@
           "de": "Ansichten, Schnitte und Schraffur"
         },
         "body": {
-          "pl": "Metoda pierwszego kąta: widok z góry poniżej, z prawej po lewej. Metoda trzeciego kąta: odwrotnie. VIEWS generuje rzuty BOX/TUBE. SECTION FULL/HALF generuje przekrój tulei; HATCH tworzy kreskowanie wielokąta. HATCHSEL używa zaznaczonych zamkniętych prostokątów lub okręgów, z otworami według reguły parzystości.",
-          "en": "First-angle projection puts the top view below and right view on the left. Third-angle is the reverse. VIEWS generates BOX/TUBE views. SECTION FULL/HALF generates a tube section; HATCH fills a polygon. HATCHSEL uses selected closed rectangles or circles, with holes by the even-odd rule.",
-          "de": "Bei der Projektionsmethode 1 liegt die Draufsicht unten und die Rechtsansicht links. Methode 3 ist umgekehrt. VIEWS erzeugt BOX/TUBE-Ansichten. SECTION FULL/HALF erzeugt einen Hülsenschnitt; HATCH schraffiert ein Polygon. HATCHSEL verwendet gewählte geschlossene Rechtecke oder Kreise mit Aussparungen nach der Gerade-Ungerade-Regel."
+          "pl": "Metoda pierwszego kąta: widok z góry poniżej, z prawej po lewej. Metoda trzeciego kąta: odwrotnie. VIEWS generuje rzuty BOX/TUBE. SECTION FULL/HALF generuje przekrój tulei; HATCH tworzy kreskowanie wielokąta. HATCHSEL używa zaznaczonych zamkniętych prostokątów lub okręgów, z otworami według reguły parzystości. HATCHPICK (narzędzie ▨ Kreskuj obszar) kreskuje obszar po kliknięciu wewnątrz konturu z prostokątów, okręgów lub połączonych linii i łuków, omijając wyspy.",
+          "en": "First-angle projection puts the top view below and right view on the left. Third-angle is the reverse. VIEWS generates BOX/TUBE views. SECTION FULL/HALF generates a tube section; HATCH fills a polygon. HATCHSEL uses selected closed rectangles or circles, with holes by the even-odd rule. HATCHPICK (▨ Hatch area tool) hatches the area you click inside – rectangles, circles or connected lines and arcs – skipping islands.",
+          "de": "Bei der Projektionsmethode 1 liegt die Draufsicht unten und die Rechtsansicht links. Methode 3 ist umgekehrt. VIEWS erzeugt BOX/TUBE-Ansichten. SECTION FULL/HALF erzeugt einen Hülsenschnitt; HATCH schraffiert ein Polygon. HATCHSEL verwendet gewählte geschlossene Rechtecke oder Kreise mit Aussparungen nach der Gerade-Ungerade-Regel. HATCHPICK (Werkzeug ▨ Fläche schraffieren) schraffiert die angeklickte Fläche – Rechtecke, Kreise oder verbundene Linien und Bögen – und spart Inseln aus."
         },
         "example": "VIEWS BOX FIRST 0,0 60 40 30 20\nSECTION FULL 0,0 80 50 30 3",
         "steps": null,
@@ -1088,6 +1088,17 @@
         "example": "HATCHSEL 3 45",
         "topic": "sections",
         "syntax": "HATCHSEL GAP A"
+      },
+      {
+        "cmd": "HATCHPICK",
+        "title": {
+          "pl": "Kreskowanie obszaru kliknięciem",
+          "en": "Hatch area by click",
+          "de": "Fläche per Klick schraffieren"
+        },
+        "example": "HATCHPICK 30,20 3 45",
+        "topic": "sections",
+        "syntax": "HATCHPICK X,Y [GAP A]"
       },
       {
         "cmd": "CENTERLINE",

@@ -51,7 +51,7 @@ ARRAY POLAR 0,0 6 360
 
 ## Wymiarowanie, tolerancje i pasowania
 
-DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. Wymiary nie są asocjacyjne. Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.
+DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.
 
 ```text
 DIMH 0,0 100,0 0,-12
@@ -60,7 +60,7 @@ DIMANGLE 0,0 40,0 30,30 20
 
 ## Rzuty, przekroje i kreskowanie
 
-Metoda pierwszego kąta: widok z góry poniżej, z prawej po lewej. Metoda trzeciego kąta: odwrotnie. VIEWS generuje rzuty BOX/TUBE. SECTION FULL/HALF generuje przekrój tulei; HATCH tworzy kreskowanie wielokąta. HATCHSEL używa zaznaczonych zamkniętych prostokątów lub okręgów, z otworami według reguły parzystości.
+Metoda pierwszego kąta: widok z góry poniżej, z prawej po lewej. Metoda trzeciego kąta: odwrotnie. VIEWS generuje rzuty BOX/TUBE. SECTION FULL/HALF generuje przekrój tulei; HATCH tworzy kreskowanie wielokąta. HATCHSEL używa zaznaczonych zamkniętych prostokątów lub okręgów, z otworami według reguły parzystości. HATCHPICK (narzędzie ▨ Kreskuj obszar) kreskuje obszar po kliknięciu wewnątrz konturu z prostokątów, okręgów lub połączonych linii i łuków, omijając wyspy.
 
 ```text
 VIEWS BOX FIRST 0,0 60 40 30 20
@@ -470,6 +470,12 @@ Lekcja 45 min: 5 min wprowadzenia, 10 min demonstracji, 25 min pracy ucznia, 5 m
 `HATCHSEL GAP A`
 
 `HATCHSEL 3 45`
+
+### HATCHPICK — Kreskowanie obszaru kliknięciem
+
+`HATCHPICK X,Y [GAP A]`
+
+`HATCHPICK 30,20 3 45`
 
 ### CENTERLINE — Linia osiowa
 

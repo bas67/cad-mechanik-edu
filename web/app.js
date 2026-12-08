@@ -98,6 +98,7 @@ const tools = [
   ['copy', '⧉ Kopiuj', 'K', 'Zaznacz obiekty, wskaż punkt bazowy i kolejne miejsca kopii; Esc kończy.'],
   ['rotate', '↻ Obróć', 'O', 'Zaznacz obiekty, wskaż środek obrotu, punkt odniesienia i nowy kierunek.'],
   ['mirror', '⇋ Lustro', '', 'Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).'],
+  ['hatchpick', '▨ Kreskuj obszar', '', 'Kliknij wewnątrz zamkniętego konturu. Odstęp i kąt kreskowania ustawisz w USTAWIENIACH.'],
   ['paste', '📋 Wklej', '', 'Wskaż miejsce wstawienia – kopia przyklei się lewym dolnym rogiem do kursora. Esc anuluje.']
 ];
 const editTools28 = ['move', 'copy', 'rotate', 'mirror'];
@@ -188,10 +189,9 @@ function make(type, data) {
 
 function remove() {
   if (!selected.size) return;
-  checkpoint();
-  doc.entities = doc.entities.filter(e => !selected.has(e.id));
-  selected.clear();
-  changed();
+  let next = clone(doc);
+  next.entities = next.entities.filter(e => !selected.has(e.id));
+  commit(next, []);
   log('Usunięto zaznaczenie.');
 }
 
@@ -1374,6 +1374,124 @@ $('ctxMenu').addEventListener('keydown', e => {
   }
 });
 
+// 2.11: hatch by clicking inside a closed outline (rectangles, circles, closed chains of lines and arcs), with islands.
+function hatchSettings211() {
+  let sp = Number($('hatchSpacing')?.value),
+    an = Number($('hatchAngle')?.value);
+  return {
+    spacing: Number.isFinite(sp) && sp >= .1 ? sp : 3,
+    angle: Number.isFinite(an) ? an : 45
+  };
+}
+
+function arcPts211(c, r, from, sw, n) {
+  return Array.from({
+    length: n + 1
+  }, (_, i) => polar(c, r, from + sw * i / n));
+}
+
+function loops211(entities) {
+  let out = [],
+    edges = [];
+  for (let e of entities) {
+    if (e.type === 'rect') out.push(CadDrawing.ring(e));
+    else if (e.type === 'circle') out.push(arcPts211(e.c, e.r, 0, TAU, 96).slice(0, -1));
+    else if (e.type === 'line' && dist(e.a, e.b) > 1e-9) edges.push({
+      a: e.a,
+      b: e.b,
+      pts: [e.a, e.b]
+    });
+    else if (e.type === 'arc') {
+      let sw = sweep(e.start, e.end),
+        pts = arcPts211(e.c, e.r, e.start, sw, Math.max(4, Math.ceil(24 * sw / TAU)));
+      edges.push({
+        a: pts[0],
+        b: pts.at(-1),
+        pts
+      });
+    }
+  }
+  const key = q => Math.round(q.x * 1e4) + ',' + Math.round(q.y * 1e4),
+    nodes = new Map();
+  edges.forEach((ed, i) => {
+    for (let k of [key(ed.a), key(ed.b)]) {
+      if (!nodes.has(k)) nodes.set(k, []);
+      nodes.get(k).push(i);
+    }
+  });
+  // Connected components in which every vertex has exactly two edges are simple closed loops.
+  let seen = new Set();
+  for (let i = 0; i < edges.length; i++) {
+    if (seen.has(i)) continue;
+    let comp = [],
+      stack = [i];
+    seen.add(i);
+    while (stack.length) {
+      let j = stack.pop();
+      comp.push(j);
+      for (let k of [key(edges[j].a), key(edges[j].b)])
+        for (let n of nodes.get(k))
+          if (!seen.has(n)) {
+            seen.add(n);
+            stack.push(n);
+          }
+    }
+    let ks = new Set(comp.flatMap(j => [key(edges[j].a), key(edges[j].b)]));
+    if (comp.length < 2 || [...ks].some(k => nodes.get(k).filter(j => comp.includes(j)).length !== 2)) continue;
+    let ring = [],
+      used = new Set([comp[0]]),
+      cur = comp[0],
+      at = edges[cur].b;
+    ring.push(...edges[cur].pts.slice(0, -1));
+    while (used.size < comp.length) {
+      let k = key(at),
+        nx = nodes.get(k).find(j => !used.has(j) && comp.includes(j));
+      if (nx === undefined) break;
+      used.add(nx);
+      let ed = edges[nx],
+        fwd = key(ed.a) === k,
+        pts = fwd ? ed.pts : [...ed.pts].reverse();
+      ring.push(...pts.slice(0, -1));
+      at = fwd ? ed.b : ed.a;
+    }
+    if (used.size === comp.length && ring.length >= 3) out.push(ring);
+  }
+  return out;
+}
+
+function inRing211(q, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+    if ((r[i].y > q.y) !== (r[j].y > q.y) && q.x < (r[j].x - r[i].x) * (q.y - r[i].y) / (r[j].y - r[i].y) + r[i].x) inside = !inside;
+  return inside;
+}
+
+function ringArea211(r) {
+  let s = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += (r[j].x + r[i].x) * (r[j].y - r[i].y);
+  return Math.abs(s / 2);
+}
+
+function simplify211(r, max = 256) {
+  if (r.length <= max) return r;
+  let step = Math.ceil(r.length / max);
+  return r.filter((_, i) => i % step === 0);
+}
+
+function hatchAt211(q, {
+  spacing,
+  angle
+}) {
+  let rings = loops211(doc.entities.filter(visible).filter(e => !['hatch15'].includes(e.layer))),
+    around = rings.filter(r => inRing211(q, r)).sort((a, b) => ringArea211(a) - ringArea211(b));
+  if (!around.length) throw Error('Nie znaleziono zamkniętego konturu wokół tego punktu. Narysuj kontur z połączonych linii lub łuków albo użyj prostokąta lub okręgu.');
+  let outer = around[0],
+    islands = rings.filter(r => r !== outer && !inRing211(q, r) && r.every(v => inRing211(v, outer)));
+  let all = [outer, ...islands].slice(0, 32).map(r => simplify211(r));
+  drawingBatch(CadDrawing.hatch(all, spacing, angle));
+  log(tr25('Zakreskowano obszar') + (islands.length ? ' · ' + tr25('wyspy:') + ' ' + islands.length : ''));
+}
+
 function nearestAt29(p) {
   let d = 9 / scale;
   return doc.entities.filter(visible).some(e => hit(p, e) < d);
@@ -1500,6 +1618,12 @@ function addPoint(p) {
       return;
     }
     if (editTools28.includes(tool)) return editPoint28();
+    if (tool === 'hatchpick') {
+      points = [];
+      hatchAt211(a, hatchSettings211());
+      draw();
+      return;
+    }
     if (tool === 'paste') {
       points = [];
       pasteClip210(clip210, sub(a, clip210.base));
@@ -1797,6 +1921,7 @@ function refresh() {
       `${f(e.a)} → ${f(e.b)}`;
     if (e.type === 'line' || e.type === 'dim') txt += ' · ' + dist(e.a, e.b).toFixed(2) + ' mm';
     if (e.type === 'rect') txt += ` · ${Math.abs(e.b.x-e.a.x).toFixed(2)} × ${Math.abs(e.b.y-e.a.y).toFixed(2)} mm`;
+    if (e.assoc) txt += ' · ' + tr25('🔗 skojarzony z') + ' #' + [...new Set(Object.values(e.assoc).map(r => r.id))].join(', #');
     div.textContent = '#' + e.id + ' ' + e.type.toUpperCase() + ' · ' + layer(e)?.name + ' · ' + txt;
     prop.append(div);
   }
@@ -1990,11 +2115,126 @@ function commit(next, ids) {
   else if (next.sheet || next.layers.some(l => ['hidden15', 'hatch15'].includes(l.id))) next.version = Math.max(next
     .version, 3);
   else if (next.dimStyle || next.entities.some(e => e.type === 'tdim')) next.version = Math.max(next.version, 2);
+  assoc211(doc, next);
   validate(next);
   checkpoint();
   doc = next;
   selected = new Set(ids);
   changed();
+}
+
+// 2.11: wymiary skojarzone – wymiar zapamiętuje punkty charakterystyczne obiektów i podąża za ich zmianą.
+const NOASSOC211 = ['dim', 'tdim', 'text'],
+  CENMODES211 = ['radius', 'diameter', 'hole', 'thread'];
+
+function assocKeys211(d) {
+  if (d.type === 'dim') return ['a', 'b'];
+  if (CENMODES211.includes(d.mode)) return ['a'];
+  return d.mode === 'angle' ? ['a', 'b', 'c'] : ['a', 'b'];
+}
+
+function assocLink211(d, ents) {
+  let refs = {};
+  for (let k of assocKeys211(d)) {
+    let q = d[k],
+      best = null,
+      wantCen = d.type === 'tdim' && CENMODES211.includes(d.mode);
+    for (let e of ents) {
+      let an = G.anchors(e);
+      for (let i = 0; i < an.length; i++) {
+        if (dist(an[i].point, q) > 1e-6 || wantCen && an[i].kind !== 'CEN') continue;
+        let score = ['END', 'CEN'].includes(an[i].kind) ? 0 : 1;
+        if (!best || score < best.score) best = {
+          id: e.id,
+          i,
+          kind: an[i].kind,
+          score
+        };
+      }
+      if (best && !best.score) break;
+    }
+    if (best) refs[k] = {
+      id: best.id,
+      i: best.i,
+      kind: best.kind
+    };
+  }
+  if (Object.keys(refs).length) d.assoc = refs;
+  else delete d.assoc;
+}
+
+function assoc211(prev, next) {
+  if (!next.entities.some(e => e.type === 'dim' || e.type === 'tdim')) return;
+  let old = new Map((prev?.entities || []).map(e => [e.id, e])),
+    byId = new Map(next.entities.map(e => [e.id, e])),
+    json = new Map(),
+    same = e => {
+      let o = old.get(e.id);
+      if (o === e) return true;
+      let k = json.get(e.id);
+      if (k === undefined) json.set(e.id, k = !!o && JSON.stringify(o) === JSON.stringify(e));
+      return k;
+    },
+    candidates = null;
+  for (let j = 0; j < next.entities.length; j++) {
+    let d = next.entities[j];
+    if (d.type !== 'dim' && d.type !== 'tdim') continue;
+    if (!same(d)) {
+      // nowy lub edytowany wymiar – skojarz od nowa z geometrią leżącą w jego punktach
+      d = next.entities[j] = JSON.parse(JSON.stringify(d));
+      assocLink211(d, candidates ||= next.entities.filter(e => !NOASSOC211.includes(e.type)));
+      continue;
+    }
+    if (!d.assoc) continue;
+    let moved = {},
+      refs = {},
+      touched = false;
+    for (let [k, r] of Object.entries(d.assoc)) {
+      let e = byId.get(r.id);
+      if (!e || NOASSOC211.includes(e.type)) {
+        touched = true;
+        continue;
+      }
+      if (same(e)) {
+        refs[k] = r;
+        continue;
+      }
+      touched = true;
+      let an = G.anchors(e)[r.i];
+      if (!an || an.kind !== r.kind) continue;
+      refs[k] = r;
+      if (dist(an.point, d[k]) > 1e-9) moved[k] = an.point;
+    }
+    if (!touched) continue;
+    let n = JSON.parse(JSON.stringify(d)),
+      keys = Object.keys(moved);
+    for (let k of keys) n[k] = pt(moved[k].x, moved[k].y);
+    if (n.type === 'tdim' && (keys.length || CENMODES211.includes(n.mode) && refs.a)) {
+      if (CENMODES211.includes(n.mode)) {
+        let e = byId.get(refs.a?.id),
+          u = sub(d.b, d.a),
+          l = Math.hypot(u.x, u.y) || 1;
+        if (e?.r) n.b = addp(n.a, mul(u, e.r / l));
+        else n.b = addp(d.b, sub(n.a, d.a));
+        n.c = addp(d.c, sub(n.a, d.a));
+      } else if (n.mode !== 'angle') {
+        let sh = keys.map(k => sub(n[k], d[k])),
+          avg = sh.reduce((s, v) => addp(s, mul(v, 1 / sh.length)), pt(0, 0));
+        n.c = addp(d.c, avg);
+        if (n.mode === 'aligned' && dist(n.a, n.b) > 1e-9) n.axis = Math.atan2(n.b.y - n.a.y, n.b.x - n.a.x);
+      }
+    }
+    if (Object.keys(refs).length) n.assoc = refs;
+    else delete n.assoc;
+    // zdegenerowany wynik (np. oba punkty w jednym miejscu) – zostaw poprzedni kształt, bez skojarzeń
+    try {
+      validate({ ...next, entities: [n], next: Math.max(next.next, n.id + 1) });
+    } catch {
+      n = JSON.parse(JSON.stringify(d));
+      delete n.assoc;
+    }
+    next.entities[j] = n;
+  }
 }
 
 function batch(items, {
@@ -2485,6 +2725,7 @@ function drawingBatch(items) {
 Object.assign(syntax, {
   HATCH: 'HATCH odstęp kąt X,Y X,Y X,Y ...',
   HATCHSEL: 'HATCHSEL odstęp kąt',
+  HATCHPICK: 'HATCHPICK X,Y [odstęp kąt]',
   CENTERLINE: 'CENTERLINE X,Y X,Y',
   HIDDENLINE: 'HIDDENLINE X,Y X,Y',
   VIEWS: 'VIEWS BOX|TUBE FIRST|THIRD X,Y szer. wys. głęb./Øwew. odstęp',
@@ -2498,6 +2739,14 @@ function drawingCommand(cmd, a) {
   if (cmd === 'HATCH') {
     if (a.length < 5) throw Error(syntax.HATCH);
     drawingBatch(D.hatch([a.slice(2).map(parsePoint)], number(a[0]), number(a[1])));
+    return true;
+  }
+  if (cmd === 'HATCHPICK') {
+    if (a.length !== 1 && a.length !== 3) throw Error(syntax.HATCHPICK);
+    hatchAt211(parsePoint(a[0]), a.length === 3 ? {
+      spacing: number(a[1]),
+      angle: number(a[2])
+    } : hatchSettings211());
     return true;
   }
   if (cmd === 'HATCHSEL') {
@@ -2975,8 +3224,17 @@ function validate(d) {
     } else if (e.type === 'text') {
       if (d.version < 4 || !p(e.a) || !n(e.h) || e.h <= 0 || e.h > 1e4 || !n(e.angle) || !validText28(e.text)) fail();
     } else fail();
+    if (e.assoc !== undefined && (!['dim', 'tdim'].includes(e.type) || !validAssoc211(e.assoc))) fail();
   }
   return d;
+}
+
+function validAssoc211(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
+  let ks = Object.keys(a);
+  return ks.length > 0 && ks.every(k => ['a', 'b', 'c'].includes(k) && a[k] && Number.isSafeInteger(a[k].id) && a[k]
+    .id > 0 && Number.isInteger(a[k].i) && a[k].i >= 0 && a[k].i < 1000 && ['END', 'MID', 'CEN', 'QUAD'].includes(a[k]
+      .kind));
 }
 
 function download(name, data, type) {

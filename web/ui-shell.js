@@ -217,7 +217,8 @@
     copy: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
     rotate: 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3',
     mirror: 'M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z',
-    paste: 'M5 2.5h6v2H5zM4 3.5H2.5v11h11v-11H12M5.5 8h5M5.5 10.5h5'
+    paste: 'M5 2.5h6v2H5zM4 3.5H2.5v11h11v-11H12M5.5 8h5M5.5 10.5h5',
+    hatchpick: 'M2.5 2.5h11v11h-11zM2.5 8 8 2.5M2.5 13.5l11-11M8 13.5l5.5-5.5'
   };
 
   function icon(d) {

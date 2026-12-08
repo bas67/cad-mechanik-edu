@@ -971,3 +971,91 @@ test('2.10 context menu items follow the selection and tool', () => {
   a.run('ctxClose210()');
   assert.equal(a.map.get('ctxMenu').hidden, true);
 });
+test('2.11 hatch by clicking inside closed outlines with islands', () => {
+  let a = setup();
+  a.cmd('RECT 0,0 60,40');
+  a.cmd('CIRCLE 30,20 10');
+  assert.equal(a.cmd('HATCHPICK 5,5 4 0'), true);
+  let hatch = a.data().entities.filter(e => e.layer === 'hatch15');
+  assert.ok(hatch.length > 5);
+  // horizontal lines through the circle centre must stop at the hole
+  assert.ok(hatch.every(l => !(l.a.y > 12 && l.a.y < 28 && Math.min(l.a.x, l.b.x) < 25 && Math.max(l.a.x, l.b.x) > 35)), 'island kept clear');
+  let n = a.data().entities.length;
+  assert.equal(a.cmd('HATCHPICK 30,20 4 0'), true, 'inside the circle hatches the circle');
+  assert.ok(a.data().entities.length > n);
+  // L-shaped outline from separate lines
+  let b = setup();
+  b.cmd('PLINE 0,0 40,0 40,10 10,10 10,30 0,30 CLOSE');
+  assert.equal(b.cmd('HATCHPICK 5,20 3 45'), true);
+  assert.ok(b.data().entities.some(e => e.layer === 'hatch15'));
+  assert.equal(b.cmd('HATCHPICK 30,25 3 45'), false, 'outside the L-shape');
+  // slot: two lines + two arcs
+  let c = setup();
+  c.cmd('LINE 0,0 40,0');
+  c.cmd('LINE 40,20 0,20');
+  c.cmd('ARC 40,10 10 270 90');
+  c.cmd('ARC 0,10 10 90 270');
+  assert.equal(c.cmd('HATCHPICK -5,10 2 90'), true, 'slot made of lines and arcs');
+  let hs = c.data().entities.filter(e => e.layer === 'hatch15');
+  assert.ok(hs.some(l => Math.min(l.a.x, l.b.x) < -5));
+  // tool click
+  let before = c.data().entities.length;
+  c.run('activateTool("hatchpick"); addPoint(pt(100,100))');
+  assert.equal(c.data().entities.length, before, 'click outside adds nothing');
+  c.run('addPoint(pt(20,10))');
+  assert.ok(c.data().entities.length > before, 'tool click hatches');
+});
+
+test('2.11 associative dimensions follow edited geometry', () => {
+  let a = setup();
+  a.cmd('LINE 0,0 50,0');
+  a.cmd('DIM 0,0 50,0 10');
+  let dim = a.data().entities.find(e => e.type === 'dim');
+  assert.equal(JSON.stringify(dim.assoc), JSON.stringify({ a: { id: 1, i: 0, kind: 'END' }, b: { id: 1, i: 1, kind: 'END' } }));
+  // move only the line – dimension follows
+  a.run('selected = new Set([1])');
+  a.cmd('MOVE 5,5');
+  dim = a.data().entities.find(e => e.type === 'dim');
+  assert.equal(JSON.stringify([dim.a, dim.b]), JSON.stringify([{ x: 5, y: 5 }, { x: 55, y: 5 }]));
+  // moving line and dimension together keeps association
+  a.run(`selected = new Set([1, ${dim.id}])`);
+  a.cmd('MOVE 0,10');
+  dim = a.data().entities.find(e => e.type === 'dim');
+  assert.equal(dim.a.y, 15);
+  assert.ok(dim.assoc?.a, 'still associated');
+  // stretch via grips/edit: replace line end point
+  a.run(`commit({...doc, entities: doc.entities.map(e => e.id === 1 ? {...e, b: pt(80, 15)} : e)}, [])`);
+  dim = a.data().entities.find(e => e.type === 'dim');
+  assert.equal(dim.b.x, 80, 'end point followed');
+  // deleting the line removes association but keeps the dimension
+  a.run('selected = new Set([1])');
+  a.cmd('DELETE');
+  dim = a.data().entities.find(e => e.type === 'dim');
+  assert.ok(dim && !dim.assoc);
+  assert.equal(dim.b.x, 80);
+
+  // technical dimension on a rectangle + radius on a circle
+  let b = setup();
+  b.cmd('RECT 0,0 100,60');
+  b.cmd('DIMH 0,0 100,0 0,-12');
+  b.cmd('CIRCLE 50,30 10');
+  b.run('selected = new Set([3])');
+  assert.equal(b.cmd('DIMR 3 45 12'), true);
+  let tds = () => b.data().entities.filter(e => e.type === 'tdim');
+  assert.ok(tds().every(t => t.assoc), 'both technical dimensions associated');
+  b.run('selected = new Set([1, 3])');
+  b.cmd('MOVE 10,20');
+  let [h, r] = tds();
+  assert.equal(JSON.stringify([h.a, h.b]), JSON.stringify([{ x: 10, y: 20 }, { x: 110, y: 20 }]));
+  assert.ok(Math.abs(h.c.y - 8) < 1e-9, 'dimension line moved with geometry');
+  assert.equal(JSON.stringify(r.a), JSON.stringify({ x: 60, y: 50 }));
+  assert.ok(Math.abs(Math.hypot(r.b.x - 60, r.b.y - 50) - 10) < 1e-9);
+  // change radius – radius dimension follows
+  b.run(`commit({...doc, entities: doc.entities.map(e => e.id === 3 ? {...e, r: 15} : e)}, [])`);
+  r = tds()[1];
+  assert.ok(Math.abs(Math.hypot(r.b.x - 60, r.b.y - 50) - 15) < 1e-9);
+  // invalid assoc in file is rejected
+  let bad = { ...b.data() };
+  bad.entities = bad.entities.map(e => e.type === 'tdim' ? { ...e, assoc: { z: { id: 1, i: 0, kind: 'END' } } } : e);
+  assert.throws(() => b.run(`validate(${JSON.stringify(bad)})`));
+});

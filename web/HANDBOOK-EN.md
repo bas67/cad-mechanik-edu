@@ -51,7 +51,7 @@ ARRAY POLAR 0,0 6 360
 
 ## Dimensions, tolerances and fits
 
-DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. Dimensions are non-associative. Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.
+DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.
 
 ```text
 DIMH 0,0 100,0 0,-12
@@ -60,7 +60,7 @@ DIMANGLE 0,0 40,0 30,30 20
 
 ## Views, sections and hatching
 
-First-angle projection puts the top view below and right view on the left. Third-angle is the reverse. VIEWS generates BOX/TUBE views. SECTION FULL/HALF generates a tube section; HATCH fills a polygon. HATCHSEL uses selected closed rectangles or circles, with holes by the even-odd rule.
+First-angle projection puts the top view below and right view on the left. Third-angle is the reverse. VIEWS generates BOX/TUBE views. SECTION FULL/HALF generates a tube section; HATCH fills a polygon. HATCHSEL uses selected closed rectangles or circles, with holes by the even-odd rule. HATCHPICK (▨ Hatch area tool) hatches the area you click inside – rectangles, circles or connected lines and arcs – skipping islands.
 
 ```text
 VIEWS BOX FIRST 0,0 60 40 30 20
@@ -470,6 +470,12 @@ ELEC
 `HATCHSEL GAP A`
 
 `HATCHSEL 3 45`
+
+### HATCHPICK — Hatch area by click
+
+`HATCHPICK X,Y [GAP A]`
+
+`HATCHPICK 30,20 3 45`
 
 ### CENTERLINE — Centre line
 

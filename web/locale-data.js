@@ -3731,3 +3731,20 @@ Object.assign(globalThis.CadLocaleData, {
   }
 });
 Object.assign(globalThis.CadLocaleData, {"Lustro": {"en": "Mirror", "de": "Spiegeln"}});
+Object.assign(globalThis.CadLocaleData, {
+  "▨ Kreskuj obszar": { "en": "▨ Hatch area", "de": "▨ Fläche schraffieren" },
+  "Kliknij wewnątrz zamkniętego konturu. Odstęp i kąt kreskowania ustawisz w USTAWIENIACH.": {
+    "en": "Click inside a closed outline. Set hatch spacing and angle in SETTINGS.",
+    "de": "Klicken Sie in eine geschlossene Kontur. Abstand und Winkel der Schraffur stellen Sie in EINSTELLUNGEN ein."
+  },
+  "Nie znaleziono zamkniętego konturu wokół tego punktu. Narysuj kontur z połączonych linii lub łuków albo użyj prostokąta lub okręgu.": {
+    "en": "No closed outline found around this point. Draw an outline of connected lines or arcs, or use a rectangle or circle.",
+    "de": "Um diesen Punkt wurde keine geschlossene Kontur gefunden. Zeichnen Sie eine Kontur aus verbundenen Linien oder Bögen oder verwenden Sie ein Rechteck oder einen Kreis."
+  },
+  "Zakreskowano obszar": { "en": "Area hatched", "de": "Fläche schraffiert" },
+  "wyspy:": { "en": "islands:", "de": "Inseln:" },
+  "Kreskowanie: odstęp (mm)": { "en": "Hatch: spacing (mm)", "de": "Schraffur: Abstand (mm)" },
+  "Kreskowanie: kąt (°)": { "en": "Hatch: angle (°)", "de": "Schraffur: Winkel (°)" },
+  "HATCHPICK X,Y [odstęp kąt]": { "en": "HATCHPICK X,Y [spacing angle]", "de": "HATCHPICK X,Y [Abstand Winkel]" },
+  "🔗 skojarzony z": { "en": "🔗 associated with", "de": "🔗 verknüpft mit" }
+});
