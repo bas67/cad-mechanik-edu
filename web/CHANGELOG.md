@@ -1,5 +1,9 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## Nieopublikowane
+- Portal: tymczasowy tryb dla hostingu z open_basedir ograniczonym do katalogu strony – katalog danych w webroot tylko po jawnym CAD_EDU_DATA_IN_WEBROOT=1, z nazwą zaczynającą się od „_” (min. 8 znaków); portal sam zakłada w nim .htaccess blokujący dostęp i pokazuje administratorowi ostrzeżenie.
+- .htaccess blokuje także pliki SQLite -wal, -shm i -journal.
+
 ## 2.9.0 — Zaznaczanie ramką, wpisywanie wartości, misje nauczyciela w portalu
 - Zaznaczanie ramką w narzędziu Wybierz: przeciągnięcie w prawo (niebieska ramka) zaznacza obiekty leżące w całości w ramce, w lewo (zielona, przerywana) także obiekty przecinane; Shift dodaje do zaznaczenia, kliknięcie w puste miejsce czyści zaznaczenie.
 - Wpisywanie wartości w trakcie rysowania: po pierwszym punkcie wystarczy pisać – przy kursorze pojawia się pole; długość w kierunku myszy (z ORTO poziomo/pionowo), dX,dY, długość<kąt, szer.,wys. prostokąta, promień okręgu/wielokąta/łuku, kąt łuku i obrotu; działa też w Przesuń, Kopiuj i Lustro.

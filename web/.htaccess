@@ -13,7 +13,7 @@ Options -Indexes
 DirectoryIndex index.html
 
 # Pliki techniczne nie są potrzebne w przeglądarce.
-<FilesMatch "\.(sql|sqlite|db|bak|log|pem|key)$">
+<FilesMatch "\.(sql|sqlite|sqlite-wal|sqlite-shm|sqlite-journal|db|bak|log|pem|key)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
