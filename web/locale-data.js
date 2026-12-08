@@ -844,9 +844,9 @@ globalThis.CadLocaleData = {
     "en": "Changelog",
     "de": "Änderungsverlauf"
   },
-  "Akademia CAD · Centrum egzaminów 2.4": {
-    "en": "CAD Academy · Examination center 2.4",
-    "de": "CAD-Akademie · Prüfungszentrum 2.4"
+  "Akademia CAD · Centrum egzaminów": {
+    "en": "CAD Academy · Examination center",
+    "de": "CAD-Akademie · Prüfungszentrum"
   },
   "Zamknij / wróć do CAD": {
     "en": "Close / return to CAD",
@@ -3185,9 +3185,9 @@ Object.assign(globalThis.CadLocaleData, {
     "en": "CAD teams",
     "de": "CAD-Teams"
   },
-  "Centrum edukacyjne · 2.6": {
-    "en": "Education center · 2.6",
-    "de": "Bildungszentrum · 2.6"
+  "Centrum aktualizacji": {
+    "en": "Update center",
+    "de": "Update-Center"
   }
 });
 /* 2.7.1 interface strings */

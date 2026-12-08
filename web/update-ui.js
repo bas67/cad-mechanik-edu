@@ -46,7 +46,7 @@
     if (!api) {
       $('upDesktop').hidden = true;
       $('upInfo').textContent =
-        'Wersja internetowa 2.3.0. Aktualizacje przez administratora serwera / PWA. Zamknij i ponownie otwórz wszystkie karty po wdrożeniu.';
+        'Wersja internetowa. Aktualizacje przez administratora serwera / PWA. Zamknij i ponownie otwórz wszystkie karty po wdrożeniu.';
       return;
     }
     info = await api('info');

@@ -21,6 +21,7 @@
 - Czytelny kod źródłowy JavaScript/CSS (sformatowany, bez zmian działania).
 - GitHub Actions: testy (Node + PHP), budowa Windows i Linux, podpis SignPath (program, potem instalatory), szkic wydania z SHA256SUMS. Instrukcja: docs/SIGNPATH.md.
 - Metadane: nazwa „CAD Mechanik EDU” i wersja 2.7.1.0 jednakowe w programie i instalatorach; skrypty z polskimi znakami zapisane w UTF-8 z BOM (poprawne znaki w instalatorze i w Windows PowerShell 5.1).
+- Tytuły okien bez starych numerów wersji (Centrum edukacyjne, CAD Cloud Sync, Centrum aktualizacji, Centrum egzaminów); polskie nazwy sekcji portalu („Portal szkolny”, „Zespoły CAD”).
 - Bez zmiany formatu projektu, kluczy localStorage i bazy SQLite.
 
 ## 2.7.0 — Professional Help Center

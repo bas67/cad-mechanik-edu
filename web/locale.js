@@ -1,4 +1,4 @@
-/* CAD Mechanik EDU 2.5 — presentation only, no project mutations. */
+/* CAD Mechanik EDU — presentation only, no project mutations. */
 (function(root) {
   'use strict';
   const KEY = 'cad-mechanik-edu-language-v1',
