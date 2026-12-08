@@ -1,4 +1,4 @@
-/* CAD Mechanik EDU 2.7.1 — interface shell: menus, panels, collapsible tool groups, toasts.
+/* CAD Mechanik EDU 2.8.0 — interface shell: menus, panels, collapsible tool groups, toasts.
    Presentation only: every action is delegated to the existing buttons handled by app.js. */
 (function() {
   'use strict';
@@ -211,7 +211,12 @@
     dim: 'M2 4v8M14 4v8M2 8h12M2 8l2-1.5M2 8l2 1.5M14 8l-2-1.5M14 8l-2 1.5',
     dimaligned: 'M2 10 10 2M6 14 14 6M3.5 12.5 12.5 3.5',
     dimhorizontal: 'M2 3v10M14 3v10M2 11h12M2 11l2-1.4M14 11l-2-1.4M5 5h6',
-    dimvertical: 'M3 2h10M3 14h10M11 2v12M11 2l-1.4 2M11 14l-1.4-2M5 5v6'
+    dimvertical: 'M3 2h10M3 14h10M11 2v12M11 2l-1.4 2M11 14l-1.4-2M5 5v6',
+    text: 'M3 3.5h10M8 3.5v10M6 13.5h4',
+    move: 'M8 1.5v13M1.5 8h13M8 1.5 6.2 3.3M8 1.5l1.8 1.8M8 14.5l-1.8-1.8M8 14.5l1.8-1.8M1.5 8l1.8-1.8M1.5 8l1.8 1.8M14.5 8l-1.8-1.8M14.5 8l-1.8 1.8',
+    copy: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
+    rotate: 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3',
+    mirror: 'M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z'
   };
 
   function icon(d) {
@@ -235,10 +240,18 @@
     if (typeof tools !== 'undefined')
       for (const [id, , , hint] of tools) desc.set(id, hint);
   } catch {}
-  const dimBox = $('dimTools');
+  const dimBox = $('dimTools'),
+    modBody = document.querySelector('[data-grp="modify"] .grpBody');
+  let modBox = null;
+  if (modBody) {
+    modBox = document.createElement('div');
+    modBox.id = 'modTools';
+    modBody.prepend(modBox);
+  }
   document.querySelectorAll('#tools [data-tool]').forEach(b => {
     const id = b.dataset.tool;
     if (dimBox && /^dim./.test(id)) dimBox.append(b);
+    if (modBox && ['move', 'copy', 'rotate', 'mirror'].includes(id)) modBox.append(b);
     const m = b.textContent.match(/^(\S+)\s+(.*?)(?:\s+\(([^)]+)\))?$/);
     if (m) {
       b.textContent = '';

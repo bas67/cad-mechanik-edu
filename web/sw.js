@@ -1,8 +1,8 @@
-const CACHE = 'cad-mechanik-edu-2.7.1';
+const CACHE = 'cad-mechanik-edu-2.8.0';
 const FILES = ['./', './index.html', './style.css', './help.css', './help-data.js', './help-core.js', './help-ui.js',
   './ui-shell.js', './help-plate.svg', './help-disc.svg', './help-section.svg', './help-tube.svg',
   './help-circuit.svg', './help-coordinates.svg', './locale-data.js', './locale.js', './app.js', './geometry.js',
-  './drawing.js', './parts.js', './electrical.js', './dxf-import.js', './model3d.js', './edu-progress.js',
+  './drawing.js', './parts.js', './electrical.js', './dxf-import.js', './missions.js', './model3d.js', './edu-progress.js',
   './sync-core.js', './sync-ui.js', './update-ui.js', './exam-practice.js', './exam-ui.js', './icon.svg',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];

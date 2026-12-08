@@ -3333,3 +3333,258 @@ Object.assign(globalThis.CadLocaleData, {
     "de": "Eine neue Version von CAD Mechanik EDU ist verfügbar. Projekt speichern und Seite neu laden."
   }
 });
+/* 2.8.0 text, grips and teacher missions */
+Object.assign(globalThis.CadLocaleData, {
+  "T Tekst": {
+    "en": "T Text",
+    "de": "T Text"
+  },
+  "✥ Przesuń": {
+    "en": "✥ Move",
+    "de": "✥ Verschieben"
+  },
+  "⧉ Kopiuj": {
+    "en": "⧉ Copy",
+    "de": "⧉ Kopieren"
+  },
+  "↻ Obróć": {
+    "en": "↻ Rotate",
+    "de": "↻ Drehen"
+  },
+  "⇋ Lustro": {
+    "en": "⇋ Mirror",
+    "de": "⇋ Spiegeln"
+  },
+  "Wskaż punkt wstawienia (lewy dół napisu) i wpisz treść. Dwuklik na tekście – edycja.": {
+    "en": "Pick the insertion point (lower left of the text) and type the content. Double-click a text to edit it.",
+    "de": "Einfügepunkt (unten links) wählen und Text eingeben. Doppelklick auf einen Text zum Bearbeiten."
+  },
+  "Zaznacz obiekty, potem wskaż punkt bazowy i punkt docelowy.": {
+    "en": "Select objects, then pick the base point and the destination point.",
+    "de": "Objekte wählen, dann Basispunkt und Zielpunkt angeben."
+  },
+  "Zaznacz obiekty, wskaż punkt bazowy i kolejne miejsca kopii; Esc kończy.": {
+    "en": "Select objects, pick the base point and each copy location; Esc ends.",
+    "de": "Objekte wählen, Basispunkt und weitere Kopierorte angeben; Esc beendet."
+  },
+  "Zaznacz obiekty, wskaż środek obrotu, punkt odniesienia i nowy kierunek.": {
+    "en": "Select objects, pick the rotation centre, a reference point and the new direction.",
+    "de": "Objekte wählen, Drehpunkt, Bezugspunkt und neue Richtung angeben."
+  },
+  "Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).": {
+    "en": "Select objects and pick two points of the mirror axis (a mirrored copy is created).",
+    "de": "Objekte wählen und zwei Punkte der Spiegelachse angeben (es entsteht eine gespiegelte Kopie)."
+  },
+  "Treść tekstu": {
+    "en": "Text content",
+    "de": "Textinhalt"
+  },
+  "Nowa treść tekstu": {
+    "en": "New text content",
+    "de": "Neuer Textinhalt"
+  },
+  "Treść tekstu nie może być pusta.": {
+    "en": "Text content cannot be empty.",
+    "de": "Der Textinhalt darf nicht leer sein."
+  },
+  "Tekst może mieć najwyżej 500 znaków.": {
+    "en": "Text can have at most 500 characters.",
+    "de": "Text darf höchstens 500 Zeichen haben."
+  },
+  "Podaj ID tekstu.": {
+    "en": "Enter a text ID.",
+    "de": "Text-ID angeben."
+  },
+  "Wysokość tekstu: 0–1000 mm.": {
+    "en": "Text height: 0–1000 mm.",
+    "de": "Texthöhe: 0–1000 mm."
+  },
+  "Wysokość tekstu: 0,1–1000 mm.": {
+    "en": "Text height: 0.1–1000 mm.",
+    "de": "Texthöhe: 0,1–1000 mm."
+  },
+  "Zmieniono tekst": {
+    "en": "Text changed",
+    "de": "Text geändert"
+  },
+  "Zmieniono wysokość tekstu:": {
+    "en": "Text height changed:",
+    "de": "Texthöhe geändert:"
+  },
+  "Domyślna wysokość tekstu:": {
+    "en": "Default text height:",
+    "de": "Standard-Texthöhe:"
+  },
+  "Wysokość tekstu (mm)": {
+    "en": "Text height (mm)",
+    "de": "Texthöhe (mm)"
+  },
+  "Zmieniono uchwytem:": {
+    "en": "Changed with a grip:",
+    "de": "Mit Griff geändert:"
+  },
+  "Nie można tak zmienić obiektu:": {
+    "en": "Cannot change the object this way:",
+    "de": "Objekt kann so nicht geändert werden:"
+  },
+  "Zaznaczono obiekt. Wskaż punkt bazowy.": {
+    "en": "Object selected. Pick the base point.",
+    "de": "Objekt gewählt. Basispunkt angeben."
+  },
+  "Oś symetrii wymaga dwóch różnych punktów.": {
+    "en": "The mirror axis needs two different points.",
+    "de": "Die Spiegelachse braucht zwei verschiedene Punkte."
+  },
+  "Punkty muszą być różne od środka obrotu.": {
+    "en": "Points must differ from the rotation centre.",
+    "de": "Punkte müssen sich vom Drehpunkt unterscheiden."
+  },
+  "TEXT X,Y wysokość [<kąt] treść": {
+    "en": "TEXT X,Y height [<angle] content",
+    "de": "TEXT X,Y Höhe [<Winkel] Inhalt"
+  },
+  "TEXTEDIT ID nowa treść": {
+    "en": "TEXTEDIT ID new content",
+    "de": "TEXTEDIT ID neuer Inhalt"
+  },
+  "TEXTH wysokość (zaznaczone teksty lub domyślna)": {
+    "en": "TEXTH height (selected texts or default)",
+    "de": "TEXTH Höhe (gewählte Texte oder Standard)"
+  },
+  "Misje nauczyciela…": {
+    "en": "Teacher missions…",
+    "de": "Lehrer-Aufgaben…"
+  },
+  "Misje nauczyciela": {
+    "en": "Teacher missions",
+    "de": "Lehrer-Aufgaben"
+  },
+  "Misja nauczyciela": {
+    "en": "Teacher mission",
+    "de": "Lehrer-Aufgabe"
+  },
+  "kryteria:": {
+    "en": "criteria:",
+    "de": "Kriterien:"
+  },
+  "Narysuj wzorcowe rozwiązanie, pobierz z niego kryteria i zapisz plik misji. Uczeń wczytuje plik w AKADEMII CAD i od razu widzi, czego brakuje.": {
+    "en": "Draw the model solution, extract its criteria and save the mission file. Students load the file in CAD ACADEMY and instantly see what is missing.",
+    "de": "Musterlösung zeichnen, Kriterien übernehmen und Aufgabendatei speichern. Schüler laden die Datei in der CAD-AKADEMIE und sehen sofort, was fehlt."
+  },
+  "Tytuł misji": {
+    "en": "Mission title",
+    "de": "Titel der Aufgabe"
+  },
+  "Polecenie dla ucznia": {
+    "en": "Task for the student",
+    "de": "Aufgabe für Schüler"
+  },
+  "Tolerancja (mm)": {
+    "en": "Tolerance (mm)",
+    "de": "Toleranz (mm)"
+  },
+  "Sprawdzaj teksty": {
+    "en": "Check texts",
+    "de": "Texte prüfen"
+  },
+  "Sprawdzaj wymiary": {
+    "en": "Check dimensions",
+    "de": "Maße prüfen"
+  },
+  "Bez zbędnych obiektów": {
+    "en": "No extra objects",
+    "de": "Keine überflüssigen Objekte"
+  },
+  "Pobierz kryteria z rysunku": {
+    "en": "Take criteria from the drawing",
+    "de": "Kriterien aus Zeichnung übernehmen"
+  },
+  "Sprawdź na bieżącym rysunku": {
+    "en": "Test on the current drawing",
+    "de": "An aktueller Zeichnung testen"
+  },
+  "Dodaj do ćwiczeń": {
+    "en": "Add to exercises",
+    "de": "Zu Übungen hinzufügen"
+  },
+  "Zapisz plik misji": {
+    "en": "Save mission file",
+    "de": "Aufgabendatei speichern"
+  },
+  "Misje zapisane w programie": {
+    "en": "Missions saved in the program",
+    "de": "Im Programm gespeicherte Aufgaben"
+  },
+  "Wczytaj plik misji…": {
+    "en": "Load mission file…",
+    "de": "Aufgabendatei laden…"
+  },
+  "Brak kryteriów. Narysuj wzór i kliknij „Pobierz kryteria z rysunku”.": {
+    "en": "No criteria. Draw the model and click “Take criteria from the drawing”.",
+    "de": "Keine Kriterien. Muster zeichnen und „Kriterien aus Zeichnung übernehmen“ klicken."
+  },
+  "Zaznacz przynajmniej jedno kryterium.": {
+    "en": "Select at least one criterion.",
+    "de": "Mindestens ein Kriterium auswählen."
+  },
+  "Podaj tytuł misji.": {
+    "en": "Enter a mission title.",
+    "de": "Titel der Aufgabe angeben."
+  },
+  "Tolerancja: 0–50 mm.": {
+    "en": "Tolerance: 0–50 mm.",
+    "de": "Toleranz: 0–50 mm."
+  },
+  "Brak zapisanych misji.": {
+    "en": "No saved missions.",
+    "de": "Keine gespeicherten Aufgaben."
+  },
+  "Wybierz": {
+    "en": "Choose",
+    "de": "Auswählen"
+  },
+  "Zapisz plik": {
+    "en": "Save file",
+    "de": "Datei speichern"
+  },
+  "Limit 20 misji – usuń niepotrzebne.": {
+    "en": "Limit of 20 missions – delete unneeded ones.",
+    "de": "Maximal 20 Aufgaben – nicht benötigte löschen."
+  },
+  "Rysunek jest pusty – najpierw narysuj wzorcowe rozwiązanie.": {
+    "en": "The drawing is empty – draw the model solution first.",
+    "de": "Die Zeichnung ist leer – zuerst die Musterlösung zeichnen."
+  },
+  "Moja misja": {
+    "en": "My mission",
+    "de": "Meine Aufgabe"
+  },
+  "Kryteria gotowe. Odznacz te, których nie chcesz sprawdzać.": {
+    "en": "Criteria ready. Untick the ones you do not want to check.",
+    "de": "Kriterien bereit. Nicht zu prüfende abwählen."
+  },
+  "Nie znaleziono obiektów do sprawdzenia.": {
+    "en": "No objects to check were found.",
+    "de": "Keine prüfbaren Objekte gefunden."
+  },
+  "Test na bieżącym rysunku:": {
+    "en": "Test on the current drawing:",
+    "de": "Test an aktueller Zeichnung:"
+  },
+  "Dodano do listy ćwiczeń w AKADEMII CAD.": {
+    "en": "Added to the exercise list in CAD ACADEMY.",
+    "de": "Zur Übungsliste der CAD-AKADEMIE hinzugefügt."
+  },
+  "Wczytano misję:": {
+    "en": "Mission loaded:",
+    "de": "Aufgabe geladen:"
+  },
+  "Plik misji jest za duży.": {
+    "en": "The mission file is too large.",
+    "de": "Die Aufgabendatei ist zu groß."
+  },
+  "Błąd:": {
+    "en": "Error:",
+    "de": "Fehler:"
+  }
+});

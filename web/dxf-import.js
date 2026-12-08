@@ -99,6 +99,16 @@
     return fallback;
   }
 
+  function cleanText(s, mtext) {
+    s = String(s).replace(/\\U\+([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%%/g, '%')
+      .replace(/%%[uUoOkK]/g, '');
+    if (mtext) s = s.replace(/\\\\/g, '\u0001').replace(/\\P/g, ' ')
+      .replace(/\\~/g, ' ').replace(/\\[ACFHQTWfacfhqtwp][^;]*;/g, '').replace(/\\[LlOoKk]/g, '')
+      .replace(/\\S([^;]*);/g, (_, x) => x.replace(/[#^]/g, '/')).replace(/[{}]/g, '').replace(/\u0001/g, '\\');
+    return s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+  }
+
   function parse(text, options = {}) {
     let rec = records(pairs(text)),
       sec = '',
@@ -211,6 +221,11 @@
     }
 
     function safe(e) {
+      if (e.type === 'text') {
+        if (!Number.isFinite(e.a.x) || !Number.isFinite(e.a.y) || Math.max(Math.abs(e.a.x), Math.abs(e.a.y)) > 1e8 ||
+          !(e.h > 0 && e.h <= 1e4) || !Number.isFinite(e.angle) || !e.text) throw Error('Tekst poza zakresem');
+        return;
+      }
       let p = e.c ? [e.c] : [e.a, e.b];
       if (!p.every(v => Number.isFinite(v.x) && Number.isFinite(v.y) && Math.max(Math.abs(v.x), Math.abs(v.y)) <=
         1e8) || e.c && (!Number.isFinite(e.r) || e.r <= 0 || e.r > 1e8)) throw Error('Geometria poza zakresem');
@@ -276,6 +291,24 @@
               b: num(v, 42, 0)
             };
           }), Boolean(num(r, 70, 0) & 1));
+        } else if (t === 'TEXT' || t === 'MTEXT') {
+          let content = t === 'MTEXT' ? r.filter(([c]) => c === 3).map(([, x]) => x).join('') + get(r, 1, '') : get(r,
+              1, ''),
+            h = num(r, 40, 2.5) * factor,
+            angle = num(r, 50, 0) * Math.PI / 180;
+          if (t === 'MTEXT' && r.some(([c]) => c === 11)) angle = Math.atan2(num(r, 21, 0), num(r, 11, 1));
+          if (t === 'TEXT' && (num(r, 72, 0) || num(r, 73, 0)) && r.some(([c]) => c === 11)) p = xy(r, 11);
+          else p = xy(r);
+          let txt = cleanText(content, t === 'MTEXT');
+          if (!txt) throw Error('Pusty tekst');
+          if (!(h > 0)) throw Error('Wysokość tekstu niedodatnia');
+          a = [{
+            type: 'text',
+            a: p,
+            h,
+            angle: ((angle % TAU) + TAU) % TAU,
+            text: txt
+          }];
         } else {
           skip(t, 'typ nieobsługiwany');
           continue;
@@ -319,7 +352,8 @@
     }
     let box = null;
     for (let e of entities) {
-      let ps = e.c ? [point(e.c.x - e.r, e.c.y - e.r), point(e.c.x + e.r, e.c.y + e.r)] : [e.a, e.b];
+      let ps = e.type === 'text' ? [e.a, point(e.a.x + e.text.length * e.h * .6, e.a.y + e.h)] : e.c ? [point(e.c.x -
+        e.r, e.c.y - e.r), point(e.c.x + e.r, e.c.y + e.r)] : [e.a, e.b];
       for (let p of ps) box = box ? {
         xmin: Math.min(box.xmin, p.x),
         ymin: Math.min(box.ymin, p.y),
@@ -359,6 +393,7 @@
     let a = r.entities.slice(0, 5000).map(e => {
       let c = r.layers.find(l => l.id === e.layer)?.color || '#e4edf7';
       if (e.type === 'line') return `<path stroke="${c}" d="M${x(e.a)} ${y(e.a)}L${x(e.b)} ${y(e.b)}"/>`;
+      if (e.type === 'text') return `<text fill="${c}" stroke="none" font-size="${Math.max(1, e.h * s)}" x="${x(e.a)}" y="${y(e.a)}" transform="rotate(${-e.angle * 180 / Math.PI} ${x(e.a)} ${y(e.a)})">${e.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
       if (e.type === 'circle') return `<circle stroke="${c}" cx="${x(e.c)}" cy="${y(e.c)}" r="${e.r*s}"/>`;
       let p = t => point(e.c.x + e.r * Math.cos(t), e.c.y + e.r * Math.sin(t)),
         u = p(e.start),

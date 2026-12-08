@@ -38,6 +38,11 @@ const FORMATS = Object.freeze({
     ext: 'json',
     defaultName: 'schemat.electrical.json'
   },
+  mission: {
+    name: 'Misja nauczyciela CAD',
+    ext: 'json',
+    defaultName: 'misja.cad-mission.json'
+  },
   project: {
     name: 'Projekt CAD Mechanik EDU',
     ext: 'json',
@@ -75,9 +80,10 @@ function payload(kind, data) {
   }
   if (kind === 'model3d') require('../web/model3d.js').scene(JSON.parse(data));
   if (kind === 'electrical') require('../web/electrical.js').validate(JSON.parse(data));
+  if (kind === 'mission') require('../web/missions.js').parse(data);
   if (kind === 'project') {
     const d = JSON.parse(data);
-    if (!d || ![1, 2, 3].includes(d.version) || !Array.isArray(d.entities) || !Array.isArray(d.layers)) throw Error(
+    if (!d || ![1, 2, 3, 4].includes(d.version) || !Array.isArray(d.entities) || !Array.isArray(d.layers)) throw Error(
       'Nieprawidłowy projekt CAD.');
   }
   return FORMATS[kind];

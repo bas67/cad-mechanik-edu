@@ -24,7 +24,7 @@ const {
 } = require('./files.cjs');
 const ENTRY = 'cadapp://local/index.html';
 const ASSETS = new Set(['index.html', 'locale-data.js', 'locale.js', 'app.js', 'geometry.js', 'drawing.js', 'parts.js',
-  'electrical.js', 'dxf-import.js', 'model3d.js', 'edu-progress.js', 'sync-core.js', 'sync-ui.js', 'update-ui.js',
+  'electrical.js', 'dxf-import.js', 'missions.js', 'model3d.js', 'edu-progress.js', 'sync-core.js', 'sync-ui.js', 'update-ui.js',
   'exam-practice.js', 'exam-ui.js', 'style.css', 'help.css', 'help-data.js', 'help-core.js', 'help-ui.js',
   'ui-shell.js', 'help-plate.svg', 'help-disc.svg', 'help-section.svg', 'help-tube.svg', 'help-circuit.svg',
   'help-coordinates.svg', 'icon.svg', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png'

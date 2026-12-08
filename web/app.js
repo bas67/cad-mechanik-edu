@@ -63,6 +63,7 @@ let doc = base(),
   points = [],
   hover = null,
   dragging = null,
+  gripDrag28 = null,
   width = 1,
   height = 1,
   scale = 2,
@@ -87,8 +88,14 @@ const tools = [
   ['dim', '↔ Wymiar', 'D', 'Wskaż dwa punkty i odsunięcie linii wymiarowej.'],
   ['dimaligned', '↔ Wymiar równoległy', 'J', 'Dwa punkty i położenie linii wymiarowej.'],
   ['dimhorizontal', '↔ Wymiar poziomy', '', 'Dwa punkty i położenie linii wymiarowej.'],
-  ['dimvertical', '↕ Wymiar pionowy', '', 'Dwa punkty i położenie linii wymiarowej.']
+  ['dimvertical', '↕ Wymiar pionowy', '', 'Dwa punkty i położenie linii wymiarowej.'],
+  ['text', 'T Tekst', 'T', 'Wskaż punkt wstawienia (lewy dół napisu) i wpisz treść. Dwuklik na tekście – edycja.'],
+  ['move', '✥ Przesuń', 'W', 'Zaznacz obiekty, potem wskaż punkt bazowy i punkt docelowy.'],
+  ['copy', '⧉ Kopiuj', 'K', 'Zaznacz obiekty, wskaż punkt bazowy i kolejne miejsca kopii; Esc kończy.'],
+  ['rotate', '↻ Obróć', 'O', 'Zaznacz obiekty, wskaż środek obrotu, punkt odniesienia i nowy kierunek.'],
+  ['mirror', '⇋ Lustro', '', 'Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).']
 ];
+const editTools28 = ['move', 'copy', 'rotate', 'mirror'];
 const lang27 = globalThis.CadLocale?.lang || 'pl';
 
 function plCount(n, forms) {
@@ -205,6 +212,7 @@ function activateTool(t) {
   $('closePath').hidden = t !== 'poly';
   points = [];
   hover = null;
+  gripDrag28 = null;
   $('toolTitle').textContent = tr25(tools.find(x => x[0] === t)[1]);
   $('hint').textContent = tr25(tools.find(x => x[0] === t)[3]);
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
@@ -285,15 +293,18 @@ function anchors(e) {
       return [e.a, e.b];
     case 'tdim':
       return [e.a, e.b, e.c];
+    case 'text':
+      return [e.a];
   }
 }
 
-function snap(p) {
-  let best = settings.osnap ? G.snap(p, doc.entities.filter(visible), 10 / scale, snapModes) : null;
+function snap(p, exclude) {
+  let best = settings.osnap ? G.snap(p, doc.entities.filter(e => visible(e) && e.id !== exclude), 10 / scale,
+    snapModes) : null;
   let q = best ? best.point : settings.snap ? pt(Math.round(p.x / gridStep()) * gridStep(), Math.round(p.y /
   gridStep()) * gridStep()) : p;
   snapLabel = best ? best.kind : settings.snap ? 'GRID' : '';
-  if (settings.ortho && points.length && ['line', 'poly'].includes(tool)) {
+  if (settings.ortho && points.length && ['line', 'poly', 'move', 'copy', 'mirror'].includes(tool) && !gripDrag28) {
     let a = points[points.length - 1];
     let next = Math.abs(q.x - a.x) > Math.abs(q.y - a.y) ? pt(q.x, a.y) : pt(a.x, q.y);
     if (dist(next, q) > 1e-8) snapLabel = 'ORTHO';
@@ -513,14 +524,274 @@ function render(e, color, preview = false) {
     dimDraw(e);
   } else if (e.type === 'tdim') {
     technicalDraw(e);
+  } else if (e.type === 'text') {
+    textDraw28(e);
   } else ctx.stroke();
   ctx.setLineDash([]);
-  if (selected.has(e.id) && !preview) {
-    for (let p of anchors(e)) {
-      let s = screen(p);
-      ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+  if (selected.has(e.id) && !preview && tool === 'select') {
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let g of grips28(e)) {
+      let s = screen(g.p),
+        hot = gripDrag28?.id === e.id && gripDrag28.index === g.index;
+      ctx.fillStyle = hot ? '#ff7a59' : '#2f80ff';
+      ctx.strokeStyle = '#e8f4ff';
+      ctx.fillRect(s.x - 4, s.y - 4, 8, 8);
+      ctx.strokeRect(s.x - 4, s.y - 4, 8, 8);
     }
+    ctx.restore();
   }
+}
+
+function textFont28(px) {
+  return `${Math.max(1, px)}px "DejaVu Sans", Arial, system-ui, sans-serif`;
+}
+
+function textWidth28(e) {
+  let w = NaN;
+  ctx.save();
+  try {
+    ctx.font = textFont28(100);
+    w = ctx.measureText(e.text).width / 100 * e.h;
+  } catch {} finally {
+    ctx.restore();
+  }
+  return Number.isFinite(w) && w > 0 ? w : e.text.length * e.h * .6;
+}
+
+function textBox28(e) {
+  let w = textWidth28(e),
+    u = pt(Math.cos(e.angle), Math.sin(e.angle)),
+    n = pt(-u.y, u.x),
+    at = (x, y) => addp(e.a, addp(mul(u, x), mul(n, y)));
+  return [at(0, -.25 * e.h), at(w, -.25 * e.h), at(w, e.h), at(0, e.h)];
+}
+
+function textDraw28(e) {
+  let q = screen(e.a);
+  ctx.save();
+  ctx.translate(q.x, q.y);
+  ctx.rotate(-e.angle);
+  ctx.font = textFont28(e.h * scale);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  if (e.h * scale >= 2) ctx.fillText(e.text, 0, 0);
+  else {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(textWidth28(e) * scale, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 2.8: grips – editable points of a selected object; apply(entity, point) returns the changed copy.
+function grips28(e) {
+  let out = [],
+    add = (p, apply) => out.push({
+      p,
+      apply,
+      index: out.length
+    }),
+    move = p0 => (o, q) => mapped(o, x => addp(x, sub(q, p0)))[0];
+  if (e.type === 'line') {
+    add(e.a, (o, q) => ({ ...o, a: q }));
+    add(e.b, (o, q) => ({ ...o, b: q }));
+    add(mul(addp(e.a, e.b), .5), move(mul(addp(e.a, e.b), .5)));
+  } else if (e.type === 'rect') {
+    add(e.a, (o, q) => ({ ...o, a: q }));
+    add(pt(e.b.x, e.a.y), (o, q) => ({ ...o, a: pt(o.a.x, q.y), b: pt(q.x, o.b.y) }));
+    add(e.b, (o, q) => ({ ...o, b: q }));
+    add(pt(e.a.x, e.b.y), (o, q) => ({ ...o, a: pt(q.x, o.a.y), b: pt(o.b.x, q.y) }));
+    add(mul(addp(e.a, e.b), .5), move(mul(addp(e.a, e.b), .5)));
+  } else if (e.type === 'circle') {
+    add(e.c, move(e.c));
+    for (let a of [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]) add(polar(e.c, e.r, a), (o, q) => ({ ...o, r: dist(o.c, q) }));
+  } else if (e.type === 'arc') {
+    add(e.c, move(e.c));
+    add(polar(e.c, e.r, e.start), (o, q) => ({ ...o, start: norm(Math.atan2(q.y - o.c.y, q.x - o.c.x)) }));
+    add(polar(e.c, e.r, e.end), (o, q) => ({ ...o, end: norm(Math.atan2(q.y - o.c.y, q.x - o.c.x)) }));
+    add(polar(e.c, e.r, e.start + sweep(e.start, e.end) / 2), (o, q) => ({ ...o, r: dist(o.c, q) }));
+  } else if (e.type === 'dim') {
+    add(e.a, (o, q) => ({ ...o, a: q }));
+    add(e.b, (o, q) => ({ ...o, b: q }));
+    add(dimGeom(e).mid, (o, q) => ({ ...o, offset: cross(sub(o.b, o.a), sub(q, o.a)) / (dist(o.a, o.b) || 1) }));
+  } else if (e.type === 'tdim') {
+    for (let k of ['a', 'b', 'c']) add(e[k], (o, q) => {
+      let r = { ...o, [k]: q };
+      if (['aligned'].includes(r.mode) && k !== 'c') r.axis = Math.atan2(r.b.y - r.a.y, r.b.x - r.a.x);
+      return r;
+    });
+  } else if (e.type === 'text') add(e.a, (o, q) => ({ ...o, a: q }));
+  return out;
+}
+
+function gripAt28(sp) {
+  if (tool !== 'select') return null;
+  for (let e of doc.entities.filter(x => selected.has(x.id) && visible(x)).reverse())
+    for (let g of grips28(e)) {
+      let s = screen(g.p);
+      if (Math.abs(s.x - sp.x) <= 6 && Math.abs(s.y - sp.y) <= 6) return { id: e.id, index: g.index, from: g.p };
+    }
+  return null;
+}
+
+function gripResult28(drag, q) {
+  let e = doc.entities.find(x => x.id === drag.id);
+  if (!e) return null;
+  let g = grips28(e)[drag.index];
+  return g ? g.apply(clone(e), q) : null;
+}
+
+function editPreview28() {
+  if (!hover || !points.length || !editTools28.includes(tool)) return [];
+  let items = doc.entities.filter(e => selected.has(e.id) && visible(e)),
+    [a, b] = points;
+  try {
+    if (tool === 'move' || tool === 'copy') return items.flatMap(e => mapped(e, p => addp(p, sub(hover, a))));
+    if (tool === 'mirror') return dist(a, hover) > 1e-9 ? mirrorParts28(items, a, hover) : [];
+    if (tool === 'rotate' && b) return items.flatMap(e => rotated(e, a, rotateAngle28(a, b, hover)));
+  } catch {}
+  return [];
+}
+
+function rotateAngle28(c, ref, q) {
+  let deg = (Math.atan2(q.y - c.y, q.x - c.x) - Math.atan2(ref.y - c.y, ref.x - c.x)) * 180 / Math.PI;
+  if (settings.ortho) deg = Math.round(deg / 15) * 15;
+  deg = ((deg % 360) + 540) % 360 - 180;
+  return Math.abs(deg) < 1e-9 ? 0 : deg;
+}
+
+function validText28(t) {
+  return typeof t === 'string' && t.length >= 1 && t.length <= 500 && t.trim() === t && !/[\u0000-\u001f\u007f]/.test(t);
+}
+
+function cleanText28(t) {
+  t = String(t ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+  if (!t) throw Error('Treść tekstu nie może być pusta.');
+  if (t.length > 500) throw Error('Tekst może mieć najwyżej 500 znaków.');
+  return t;
+}
+
+function textHeight28() {
+  let v = Number($('textHeight')?.value);
+  return Number.isFinite(v) && v >= .1 && v <= 1000 ? v : 3.5;
+}
+
+function askText28(at) {
+  askValue('Treść tekstu', '', v => {
+    try {
+      make('text', {
+        a: at,
+        h: textHeight28(),
+        angle: 0,
+        text: cleanText28(v)
+      });
+    } catch (e) {
+      log(e.message);
+    }
+  });
+}
+
+function editText28(id) {
+  let e = doc.entities.find(x => x.id === id && x.type === 'text');
+  if (!e) throw Error('Podaj ID tekstu.');
+  askValue('Nowa treść tekstu', e.text, v => command('TEXTEDIT ' + id + ' ' + v));
+}
+
+function editPoint28() {
+  let [a, b, c] = points;
+  if (!selected.size) {
+    points = [];
+    log('Najpierw zaznacz obiekt.');
+    draw();
+    return false;
+  }
+  if (tool === 'move' && b) {
+    transform('MOVE', sub(b, a));
+    points = [];
+    log(tr25('Przesunięto:') + ' ' + objectsText(selected.size));
+  } else if (tool === 'copy' && b) {
+    let keep = new Set(selected);
+    transform('COPY', sub(b, a));
+    log(tr25('Skopiowano:') + ' ' + objectsText(keep.size));
+    selected = keep;
+    points = [a];
+    refresh();
+  } else if (tool === 'mirror' && b) {
+    if (dist(a, b) < 1e-9) throw Error('Oś symetrii wymaga dwóch różnych punktów.');
+    batch(mirrorParts28(selection(), a, b));
+    points = [];
+  } else if (tool === 'rotate' && c) {
+    if (dist(a, b) < 1e-9 || dist(a, c) < 1e-9) throw Error('Punkty muszą być różne od środka obrotu.');
+    let deg = rotateAngle28(a, b, c);
+    transform('ROTATE', deg, a);
+    log(tr25('Obrócono:') + ' ' + objectsText(selected.size) + ' · ' + deg.toFixed(1) + '°');
+    points = [];
+  }
+  draw();
+  return true;
+}
+
+function textCommand28(cmd, a) {
+  if (cmd === 'TEXT') {
+    if (a.length < 3) throw Error(syntax.TEXT);
+    let at = parsePoint(a[0]),
+      h = number(a[1]),
+      angle = 0,
+      rest = a.slice(2);
+    if (h <= 0 || h > 1000) throw Error('Wysokość tekstu: 0–1000 mm.');
+    if (/^<-?\d/.test(rest[0] || '')) {
+      angle = number(rest[0].slice(1)) * Math.PI / 180;
+      rest = rest.slice(1);
+    }
+    make('text', {
+      a: at,
+      h,
+      angle: norm(angle),
+      text: cleanText28(rest.join(' '))
+    });
+    return true;
+  }
+  if (cmd === 'TEXTEDIT') {
+    if (a.length < 2) throw Error(syntax.TEXTEDIT);
+    let id = number(a[0]),
+      txt = cleanText28(a.slice(1).join(' ')),
+      next = clone(doc),
+      e = next.entities.find(x => x.id === id && x.type === 'text');
+    if (!e) throw Error('Podaj ID tekstu.');
+    e.text = txt;
+    commit(next, [id]);
+    log(tr25('Zmieniono tekst') + ' #' + id);
+    return true;
+  }
+  if (cmd === 'TEXTH') {
+    count(a, 1);
+    let h = number(a[0]);
+    if (h < .1 || h > 1000) throw Error('Wysokość tekstu: 0,1–1000 mm.');
+    let items = doc.entities.filter(e => selected.has(e.id) && e.type === 'text' && visible(e));
+    if (items.length) {
+      let next = clone(doc),
+        ids = new Set(items.map(e => e.id));
+      for (let e of next.entities)
+        if (ids.has(e.id)) e.h = h;
+      commit(next, [...ids]);
+      log(tr25('Zmieniono wysokość tekstu:') + ' ' + objectsText(items.length));
+    } else {
+      $('textHeight').value = String(h);
+      log(tr25('Domyślna wysokość tekstu:') + ' ' + h + ' mm');
+    }
+    return true;
+  }
+  return false;
+}
+
+function mirrorParts28(items, x, y) {
+  let axis = Math.atan2(y.y - x.y, y.x - x.x);
+  return items.flatMap(e => G.mirror(e, x, y).map(o => {
+    if (o.type === 'tdim') o.axis = norm(2 * axis - o.axis);
+    return o;
+  }));
 }
 
 function preview() {
@@ -621,6 +892,27 @@ function draw() {
   for (let e of doc.entities.filter(visible)) render(e, selected.has(e.id) ? '#69e5ff' : layer(e)?.color || '#fff');
   let p = preview();
   if (p) render(p, '#ffce73', true);
+  for (let ghost of editPreview28()) render(ghost, '#ffce73', true);
+  if (editTools28.includes(tool) && points.length && hover) {
+    ctx.save();
+    ctx.strokeStyle = '#ffce73';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    if (tool === 'rotate') {
+      seg(points[0], points[1] || hover);
+      if (points[1]) seg(points[0], hover);
+    } else seg(points[0], hover);
+    ctx.stroke();
+    ctx.restore();
+    if (tool === 'rotate' && points[1]) {
+      let q = screen(hover);
+      ctx.fillStyle = '#ffce73';
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(rotateAngle28(points[0], points[1], hover).toFixed(1) + '°', q.x + 14, q.y + 18);
+    }
+  }
+  if (gripDrag28?.preview) render(gripDrag28.preview, '#ffce73', true);
   if (tool === 'poly' && points.length) {
     let chain = hover ? [...points, hover] : points;
     for (let i = 1; i < chain.length; i++) render({
@@ -678,6 +970,17 @@ function hit(p, e) {
     let g = dimGeom(e);
     return Math.min(lineDistance(p, g.a, g.b), lineDistance(p, e.a, g.a), lineDistance(p, e.b, g.b));
   }
+  if (e.type === 'text') {
+    let v = sub(p, e.a),
+      c = Math.cos(e.angle),
+      sn = Math.sin(e.angle),
+      x = v.x * c + v.y * sn,
+      y = -v.x * sn + v.y * c,
+      w = textWidth28(e);
+    if (x >= 0 && x <= w && y >= -.25 * e.h && y <= e.h) return 0;
+    let b = textBox28(e);
+    return Math.min(...b.map((a, i) => lineDistance(p, a, b[(i + 1) % 4])));
+  }
   return Infinity;
 }
 
@@ -724,6 +1027,12 @@ function addPoint(p) {
       draw();
       return;
     }
+    if (tool === 'text') {
+      points = [];
+      askText28(a);
+      return;
+    }
+    if (editTools28.includes(tool)) return editPoint28();
     if (tool === 'line' && b) {
       if (dist(a, b) < 1e-8) throw Error('Punkty muszą być różne.');
       make('line', {
@@ -797,8 +1106,24 @@ cv.addEventListener('pointerdown', e => {
     cv.style.cursor = 'grabbing';
     return;
   }
+  let grip = !e.shiftKey && gripAt28(p);
+  if (grip) {
+    gripDrag28 = {
+      ...grip,
+      pointer: e.pointerId,
+      preview: null
+    };
+    try {
+      cv.setPointerCapture(e.pointerId);
+    } catch {}
+    draw();
+    return;
+  }
   if (tool === 'select') pick(world(p), e.shiftKey);
-  else {
+  else if (editTools28.includes(tool) && !points.length && !selected.size) {
+    pick(world(p), false);
+    if (selected.size) log('Zaznaczono obiekt. Wskaż punkt bazowy.');
+  } else {
     let q = snap(world(p));
     if (addPoint(q) !== false) {
       lastPoint = q;
@@ -813,19 +1138,46 @@ cv.addEventListener('pointermove', e => {
     draw();
     return;
   }
-  hover = snap(world(p));
+  hover = snap(world(p), gripDrag28?.id);
   $('coords').textContent = `X: ${hover.x.toFixed(2)} Y: ${hover.y.toFixed(2)} ${snapLabel}`;
+  if (gripDrag28) {
+    gripDrag28.preview = gripResult28(gripDrag28, hover);
+    gripDrag28.to = hover;
+  } else if (tool === 'select') cv.style.cursor = gripAt28(p) ? 'move' : 'default';
   draw();
 });
 
-function endDrag() {
+function endDrag(e) {
   if (dragging) {
     dragging = null;
-    cv.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+    cv.style.cursor = tool === 'pan' ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
+  }
+  if (gripDrag28) {
+    let g = gripDrag28;
+    gripDrag28 = null;
+    if (e?.type === 'pointerup' && g.to && dist(g.to, g.from) > 1e-9) {
+      try {
+        let changedEntity = gripResult28(g, g.to);
+        if (!changedEntity) throw Error('Obiekt nie istnieje.');
+        let next = clone(doc);
+        next.entities = next.entities.map(x => x.id === g.id ? changedEntity : x);
+        commit(next, [g.id]);
+        log(tr25('Zmieniono uchwytem:') + ' #' + g.id);
+      } catch (err) {
+        log(tr25('Nie można tak zmienić obiektu:') + ' ' + tr25(err.message || String(err)));
+        draw();
+      }
+    } else draw();
   }
 }
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('dblclick', e => {
+  if (tool !== 'select') return;
+  let q = world(eventPoint(e)),
+    t = doc.entities.filter(x => x.type === 'text' && visible(x)).reverse().find(x => hit(q, x) < 9 / scale);
+  if (t) editText28(t.id);
+});
 cv.addEventListener('pointerleave', () => {
   hover = null;
   draw();
@@ -857,6 +1209,7 @@ function bounds(e) {
     let g = dimGeom(e);
     return [e.a, e.b, g.a, g.b];
   }
+  if (e.type === 'text') return textBox28(e);
   return anchors(e);
 }
 
@@ -942,7 +1295,9 @@ function refresh() {
   for (let e of items.slice(0, 6)) {
     let div = document.createElement('div');
     let f = p => `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
-    let txt = e.type === 'tdim' ? technicalGeom(e).text : e.c ? `Środek ${f(e.c)} · R ${e.r.toFixed(2)} mm` :
+    let txt = e.type === 'text' ? `„${e.text.length > 40 ? e.text.slice(0, 39) + '…' : e.text}” · ${f(e.a)} · h ${e.h.toFixed(2)} mm` +
+      (Math.abs(e.angle) > 1e-9 ? ' · ' + (e.angle * 180 / Math.PI).toFixed(1) + '°' : '') : e.type === 'tdim' ?
+      technicalGeom(e).text : e.c ? `Środek ${f(e.c)} · R ${e.r.toFixed(2)} mm` :
       `${f(e.a)} → ${f(e.b)}`;
     if (e.type === 'line' || e.type === 'dim') txt += ' · ' + dist(e.a, e.b).toFixed(2) + ' mm';
     if (e.type === 'rect') txt += ` · ${Math.abs(e.b.x-e.a.x).toFixed(2)} × ${Math.abs(e.b.y-e.a.y).toFixed(2)} mm`;
@@ -1048,6 +1403,10 @@ function mapped(e, fn, factor = 1, rad = 0) {
       o.start = norm(o.start + rad);
       o.end = norm(o.end + rad);
     }
+    if (o.type === 'text') {
+      o.h *= factor;
+      o.angle = norm(o.angle + rad);
+    }
     return o;
   });
 }
@@ -1131,7 +1490,9 @@ function editLine(cmd, a) {
 }
 
 function commit(next, ids) {
-  if (next.sheet || next.layers.some(l => ['hidden15', 'hatch15'].includes(l.id))) next.version = 3;
+  if (next.entities.some(e => e.type === 'text')) next.version = 4;
+  else if (next.sheet || next.layers.some(l => ['hidden15', 'hatch15'].includes(l.id))) next.version = Math.max(next
+    .version, 3);
   else if (next.dimStyle || next.entities.some(e => e.type === 'tdim')) next.version = Math.max(next.version, 2);
   validate(next);
   checkpoint();
@@ -1218,10 +1579,8 @@ function advanced(cmd, a) {
         let x = parsePoint(a[0]),
           y = parsePoint(a[1]),
           axis = Math.atan2(y.y - x.y, y.x - x.x);
-        batch(selection().flatMap(e => G.mirror(e, x, y).map(o => {
-          if (o.type === 'tdim') o.axis = norm(2 * axis - o.axis);
-          return o;
-        })));
+        if (!(dist(x, y) > 1e-9) || !Number.isFinite(axis)) throw Error('Oś symetrii wymaga dwóch różnych punktów.');
+        batch(mirrorParts28(selection(), x, y));
       }
       return true;
     case 'EXPLODE': {
@@ -1344,7 +1703,10 @@ const aliases = {
   E: 'DELETE',
   U: 'UNDO',
   Z: 'FIT',
-  SEL: 'SELECT'
+  SEL: 'SELECT',
+  T: 'TEXT',
+  DT: 'TEXT',
+  ED: 'TEXTEDIT'
 };
 const syntax = {
   DIMALIGNED: 'DIMALIGNED X,Y X,Y X,Y',
@@ -1385,7 +1747,10 @@ const syntax = {
   FIT: 'FIT',
   HELP: 'HELP',
   SELECT: 'SELECT ID [ID ...] | SELECT ALL | SELECT NONE',
-  POINT: 'POINT X,Y (aktywne narzędzie rysowania)'
+  POINT: 'POINT X,Y (aktywne narzędzie rysowania)',
+  TEXT: 'TEXT X,Y wysokość [<kąt] treść',
+  TEXTEDIT: 'TEXTEDIT ID nowa treść',
+  TEXTH: 'TEXTH wysokość (zaznaczone teksty lub domyślna)'
 };
 let cmdHistory = [],
   historyIndex = 0,
@@ -1902,6 +2267,7 @@ function executeCommand(cmd, a) {
   if (drawingCommand(cmd, a)) return;
   if (dimensionCommand(cmd, a)) return;
   if (advanced(cmd, a)) return;
+  if (textCommand28(cmd, a)) return;
   let p, q, r;
   switch (cmd) {
     case 'LINE':
@@ -2086,11 +2452,11 @@ function validate(d) {
   };
   const n = x => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1e8,
     p = x => x && n(x.x) && n(x.y);
-  if (!d || ![1, 2, 3].includes(d.version) || !Array.isArray(d.layers) || !d.layers.length || d.layers.length > 100 || !
+  if (!d || ![1, 2, 3, 4].includes(d.version) || !Array.isArray(d.layers) || !d.layers.length || d.layers.length > 100 || !
     Array.isArray(d.entities) || d.entities.length > 10000 || !Number.isSafeInteger(d.next) || d.next < 1) fail();
   if (d.dimStyle !== undefined && (d.version < 2 || !validDimStyle(d.dimStyle))) fail();
-  if (d.sheet !== undefined && (d.version !== 3 || !CadDrawing.validSheet(d.sheet))) fail();
-  if (d.layers.some(l => l && ['hidden15', 'hatch15'].includes(l.id)) && d.version !== 3) fail();
+  if (d.sheet !== undefined && (d.version < 3 || !CadDrawing.validSheet(d.sheet))) fail();
+  if (d.layers.some(l => l && ['hidden15', 'hatch15'].includes(l.id)) && d.version < 3) fail();
   let ids = new Set(),
     ls = new Set();
   for (let l of d.layers) {
@@ -2110,6 +2476,8 @@ function validate(d) {
       validateTechnical(e, n, p, fail);
     } else if (['circle', 'arc'].includes(e.type)) {
       if (!p(e.c) || !n(e.r) || e.r <= 0 || e.type === 'arc' && (!n(e.start) || !n(e.end))) fail();
+    } else if (e.type === 'text') {
+      if (d.version < 4 || !p(e.a) || !n(e.h) || e.h <= 0 || e.h > 1e4 || !n(e.angle) || !validText28(e.text)) fail();
     } else fail();
   }
   return d;
@@ -2270,6 +2638,10 @@ function svgExport() {
       s = g.lines.map(([a, b]) => line(a, b)).join('') +
         `<text x="${f(g.label.x)}" y="${f(-g.label.y)}" font-size="${g.height}" text-anchor="middle" stroke="none" fill="${color}">${g.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
     }
+    if (e.type === 'text') {
+      let deg = f(-e.angle * 180 / Math.PI);
+      s = `<text x="${f(e.a.x)}" y="${f(-e.a.y)}" font-size="${f(e.h)}" font-family="DejaVu Sans, Arial, sans-serif" stroke="none" fill="${color}"${deg ? ` transform="rotate(${deg} ${f(e.a.x)} ${f(-e.a.y)})"` : ''}>${e.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`;
+    }
     if (e.type === 'dim') {
       let g = dimGeom(e);
       s = line(e.a, g.a) + line(e.b, g.b) + line(g.a, g.b) +
@@ -2280,6 +2652,15 @@ function svgExport() {
       );
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${f(b.xmax-b.xmin+2*pad)}mm" height="${f(b.ymax-b.ymin+2*pad)}mm" viewBox="${f(b.xmin-pad)} ${f(-b.ymax-pad)} ${f(b.xmax-b.xmin+2*pad)} ${f(b.ymax-b.ymin+2*pad)}">${parts.join('\n')}</svg>`;
+}
+
+function dxfText28(t) {
+  return [...t.replace(/Ø/g, '%%c').replace(/°/g, '%%d').replace(/±/g, '%%p')].map(ch => {
+    let c = ch.codePointAt(0);
+    if (c < 128) return ch;
+    if (c > 0xffff) return '?';
+    return '\\U+' + c.toString(16).toUpperCase().padStart(4, '0');
+  }).join('');
 }
 
 function dxfExport() {
@@ -2403,6 +2784,13 @@ function dxfExport() {
       point(addp(g.mid, pt(0, 2)));
       p(40, 3);
       p(1, g.len.toFixed(2) + ' mm');
+    }
+    if (e.type === 'text') {
+      ent('TEXT', e);
+      point(e.a);
+      p(40, e.h);
+      p(1, dxfText28(e.text));
+      if (Math.abs(e.angle) > 1e-12) p(50, norm(e.angle) * 180 / Math.PI);
     }
   }
   p(0, 'ENDSEC');
@@ -2739,21 +3127,242 @@ missions.push({
   ]
 });
 missions.forEach((m, i) => $('mission').add(new Option(tr25(m.name), i)));
+// 2.8: teacher missions – criteria generated from a model drawing, stored locally or shared as .cad-mission.json.
+const CM28 = globalThis.CadMissions,
+  missionKey28 = 'cad-mechanik-edu-missions-v1',
+  missionMax28 = 20;
+let custom28 = [],
+  draft28 = null;
+try {
+  let saved = JSON.parse(localStorage.getItem(missionKey28) || '[]');
+  if (Array.isArray(saved)) custom28 = saved.flatMap(m => {
+    try {
+      return [CM28.validate(m)];
+    } catch {
+      return [];
+    }
+  }).slice(0, missionMax28);
+} catch {}
+
+function storeMissions28() {
+  try {
+    localStorage.setItem(missionKey28, JSON.stringify(custom28));
+  } catch (e) {
+    log('Zapis lokalny niedostępny: ' + e.message);
+  }
+}
+
+function dimValue28(e) {
+  if (e.type === 'dim') return dist(e.a, e.b);
+  if (e.type === 'tdim') {
+    return technicalGeom(e).value;
+  }
+  return NaN;
+}
+
+function fillMissionSelect28(selectValue) {
+  let sel = $('mission'),
+    keep = selectValue ?? sel.value;
+  sel.replaceChildren();
+  missions.forEach((m, i) => sel.add(new Option(tr25(m.name), String(i))));
+  custom28.forEach((m, i) => sel.add(new Option('★ ' + m.title, 'c' + i)));
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = '0';
+}
+
+function currentMission28() {
+  let v = String($('mission').value);
+  if (v.startsWith('c')) return {
+    custom: custom28[Number(v.slice(1))]
+  };
+  return {
+    builtin: missions[+v] || missions[0]
+  };
+}
 
 function missionText() {
-  $('missionText').textContent = tr25(missions[+$('mission').value].text);
+  let m = currentMission28();
+  $('missionText').textContent = m.custom ? (m.custom.text ? m.custom.text + '\n' : '') + tr25('Misja nauczyciela') +
+    ' · ' + tr25('kryteria:') + ' ' + m.custom.criteria.length : tr25(m.builtin.text);
   $('missionResult').textContent = '';
 }
+fillMissionSelect28('0');
 $('mission').onchange = missionText;
 missionText();
+
+function checkCustom28(m) {
+  let r = CM28.check(m, doc.entities.filter(visible), dimValue28, lang27);
+  $('missionResult').textContent = `${tr25('Wynik:')} ${r.passed}/${r.total} (${r.score}%)\n` + r.results.map(x => (x
+      .ok ? '✓ ' : '✗ ') + x.label + (x.ok || !x.detail ? '' : ' — ' + x.detail)).join('\n') + '\n' + tr25(r
+    .passed === r.total ? 'Zadanie zaliczone!' : 'Popraw brakujące elementy.');
+  $('missionResult').style.color = r.passed === r.total ? '#77e1b5' : '#e8c788';
+  return r;
+}
 $('check').onclick = () => {
-  let m = missions[+$('mission').value],
+  let cur = currentMission28();
+  if (cur.custom) {
+    try {
+      checkCustom28(cur.custom);
+    } catch (e) {
+      $('missionResult').textContent = tr25('Błąd:') + ' ' + tr25(e.message);
+    }
+    return;
+  }
+  let m = cur.builtin,
     r = m.checks.map(([s, f]) => [tr25(s), f()]),
     n = r.filter(x => x[1]).length;
   $('missionResult').textContent = `${tr25('Wynik:')} ${n}/${r.length}\n` + r.map(([s, ok]) => (ok ? '✓ ' : '✗ ') + s)
     .join('\n') + ('\n' + tr25(n === r.length ? 'Zadanie zaliczone!' : 'Popraw brakujące elementy.'));
   recordEdu(Number(m.name.slice(0, 2)), 100 * n / r.length);
   $('missionResult').style.color = n === r.length ? '#77e1b5' : '#e8c788';
+};
+
+function missionStatus28(s, ok = true) {
+  $('mStatus').textContent = tr25(s);
+  $('mStatus').style.color = ok ? '#77e1b5' : '#ff9d8a';
+}
+
+function renderDraft28() {
+  let box = $('mCriteria');
+  box.replaceChildren();
+  if (!draft28?.length) {
+    box.textContent = tr25('Brak kryteriów. Narysuj wzór i kliknij „Pobierz kryteria z rysunku”.');
+    return;
+  }
+  draft28.forEach((c, i) => {
+    let row = document.createElement('label'),
+      cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = c.on !== false;
+    cb.onchange = () => {
+      draft28[i].on = cb.checked;
+    };
+    row.append(cb, ' ' + CM28.label(c, lang27));
+    box.append(row);
+  });
+}
+
+function buildMission28() {
+  let criteria = (draft28 || []).filter(c => c.on !== false).map(({
+    on,
+    ...c
+  }) => c);
+  if (!criteria.length) throw Error('Zaznacz przynajmniej jedno kryterium.');
+  let title = $('mTitle').value.trim();
+  if (!title) throw Error('Podaj tytuł misji.');
+  let tol = Number($('mTol').value);
+  if (!(tol > 0 && tol <= 50)) throw Error('Tolerancja: 0–50 mm.');
+  return CM28.create({
+    title,
+    text: $('mText').value,
+    tolerance: tol,
+    strict: $('mStrict').checked,
+    criteria
+  });
+}
+
+function renderMissionList28() {
+  let box = $('mList');
+  box.replaceChildren();
+  if (!custom28.length) {
+    box.textContent = tr25('Brak zapisanych misji.');
+    return;
+  }
+  custom28.forEach((m, i) => {
+    let row = document.createElement('div'),
+      name = document.createElement('span'),
+      use = document.createElement('button'),
+      save = document.createElement('button'),
+      del = document.createElement('button');
+    row.className = 'mItem';
+    name.textContent = '★ ' + m.title + ' · ' + m.criteria.length;
+    use.type = save.type = del.type = 'button';
+    use.textContent = tr25('Wybierz');
+    save.textContent = tr25('Zapisz plik');
+    del.textContent = tr25('Usuń');
+    del.className = 'danger';
+    use.onclick = () => {
+      fillMissionSelect28('c' + i);
+      missionText();
+      $('missionDialog').close();
+    };
+    save.onclick = () => saveFile('mission', 'misja.cad-mission.json', JSON.stringify(m, null, 2), 'application/json');
+    del.onclick = () => {
+      custom28.splice(i, 1);
+      storeMissions28();
+      fillMissionSelect28('0');
+      missionText();
+      renderMissionList28();
+    };
+    row.append(name, use, save, del);
+    box.append(row);
+  });
+}
+
+function addMission28(m) {
+  if (custom28.length >= missionMax28) throw Error('Limit 20 misji – usuń niepotrzebne.');
+  custom28.push(m);
+  storeMissions28();
+  fillMissionSelect28('c' + (custom28.length - 1));
+  missionText();
+  renderMissionList28();
+}
+
+function guard28(fn) {
+  return () => {
+    try {
+      fn();
+    } catch (e) {
+      missionStatus28(e.message, false);
+    }
+  };
+}
+$('missionEditorOpen').onclick = () => {
+  renderDraft28();
+  renderMissionList28();
+  $('mStatus').textContent = '';
+  $('missionDialog').showModal();
+};
+$('mClose').onclick = () => $('missionDialog').close();
+$('mFromDrawing').onclick = guard28(() => {
+  let items = doc.entities.filter(visible);
+  if (!items.length) throw Error('Rysunek jest pusty – najpierw narysuj wzorcowe rozwiązanie.');
+  draft28 = CM28.fromDrawing(items, {
+    includeText: $('mTexts').checked,
+    includeDims: $('mDims').checked,
+    dimValue: dimValue28
+  });
+  if (!$('mTitle').value.trim()) $('mTitle').value = doc.sheet?.title?.trim() || tr25('Moja misja');
+  renderDraft28();
+  missionStatus28(draft28.length ? 'Kryteria gotowe. Odznacz te, których nie chcesz sprawdzać.' :
+    'Nie znaleziono obiektów do sprawdzenia.', !!draft28.length);
+});
+$('mTest').onclick = guard28(() => {
+  let r = CM28.check(buildMission28(), doc.entities.filter(visible), dimValue28, lang27);
+  missionStatus28(tr25('Test na bieżącym rysunku:') + ' ' + r.passed + '/' + r.total + ' (' + r.score + '%)', r
+    .passed === r.total);
+});
+$('mAdd').onclick = guard28(() => {
+  addMission28(buildMission28());
+  missionStatus28('Dodano do listy ćwiczeń w AKADEMII CAD.');
+});
+$('mSave').onclick = guard28(() => {
+  let m = buildMission28();
+  saveFile('mission', (m.title.replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFKD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').slice(0, 50) ||
+    'misja') + '.cad-mission.json', JSON.stringify(m, null, 2), 'application/json');
+});
+$('mLoad').onclick = () => $('mFile').click();
+$('mFile').onchange = async e => {
+  let f = e.target.files?.[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    if (f.size > 1000000) throw Error('Plik misji jest za duży.');
+    addMission28(CM28.parse(await f.text()));
+    missionStatus28(tr25('Wczytano misję:') + ' ' + custom28.at(-1).title);
+  } catch (err) {
+    missionStatus28(err.message, false);
+  }
 };
 $('undo').onclick = undo;
 $('redo').onclick = redo;
@@ -2780,7 +3389,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if ($('dxfDialog').open || $('valueDialog').open || $('newDialog').open || $('sheetDialog').open || $(
-      'elecDialog').open || $('partDialog').open) return;
+      'elecDialog').open || $('partDialog').open || $('missionDialog').open) return;
   if (e.key === 'F1') {
     e.preventDefault();
     if (!$('helpDialog').open) openHelp27();
@@ -3613,7 +4222,7 @@ try {
 setTool('select');
 refresh();
 updateCommandHint();
-log('CAD Mechanik EDU 2.7.1 — wpisz HELP lub naciśnij F1.');
+log('CAD Mechanik EDU 2.8.0 — wpisz HELP lub naciśnij F1.');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js')
   .catch(e => log('Tryb offline PWA niedostępny: ' + e.message));
 

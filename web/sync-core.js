@@ -15,7 +15,7 @@
   function kind(d) {
     if (d?.format === 'cad-edu-3d' && d.version === 1 && Array.isArray(d.objects)) return '3d';
     if (d?.format === 'cad-electrical-1' && Array.isArray(d.components)) return 'electrical';
-    if ([1, 2, 3].includes(d?.version) && Array.isArray(d.entities) && Array.isArray(d.layers)) return '2d';
+    if ([1, 2, 3, 4].includes(d?.version) && Array.isArray(d.entities) && Array.isArray(d.layers)) return '2d';
     throw Error('Nieobsługiwany projekt.');
   }
 

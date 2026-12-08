@@ -35,7 +35,10 @@
     E: 'DELETE',
     U: 'UNDO',
     Z: 'FIT',
-    SEL: 'SELECT'
+    SEL: 'SELECT',
+    T: 'TEXT',
+    DT: 'TEXT',
+    ED: 'TEXTEDIT'
   };
   const dialogs = {
     modelDialog: 'model',
@@ -46,7 +49,8 @@
     eduDialog: 'school',
     examDialog: 'exams',
     syncDialog: 'cloud',
-    updateDialog: 'updates'
+    updateDialog: 'updates',
+    missionDialog: 'missions'
   };
   const tools = {
     line: 'drawing',
@@ -61,7 +65,12 @@
     dimvertical: 'dimensions',
     measure: 'coordinates',
     pan: 'selection',
-    select: 'selection'
+    select: 'selection',
+    text: 'text',
+    move: 'grips',
+    copy: 'grips',
+    rotate: 'grips',
+    mirror: 'grips'
   };
 
   function context(dialog, tool, command, data) {

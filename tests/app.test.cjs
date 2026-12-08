@@ -102,6 +102,7 @@ function setup() {
     CadParts: require('../web/parts.js'),
     CadElectrical: require('../web/electrical.js'),
     CadDXF: require('../web/dxf-import.js'),
+    CadMissions: require('../web/missions.js'),
     Cad3D: require('../web/model3d.js'),
     CadEduProgress: require('../web/edu-progress.js'),
     console
@@ -667,4 +668,164 @@ test('2.0 electrical and DXF mission IDs are not shifted', () => {
   a.mission(28);
   assert.equal(a.run('CadEduProgress.read(localStorage)[35].best'), 0);
   assert.equal(a.run('CadEduProgress.read(localStorage)[29]'), undefined);
+});
+test('2.8 text entity: command, edit, height, transforms, exports and validation', () => {
+  let a = setup();
+  a.cmd('TEXT 10,20 5 Płytka Ø10');
+  let d = a.data();
+  assert.equal(d.version, 4);
+  assert.deepEqual(d.entities[0], {
+    id: 1,
+    type: 'text',
+    layer: d.active,
+    a: {
+      x: 10,
+      y: 20
+    },
+    h: 5,
+    angle: 0,
+    text: 'Płytka Ø10'
+  });
+  a.cmd('TEXT 0,0 3 <90 Opis   boczny');
+  assert.equal(a.data().entities[1].text, 'Opis boczny');
+  assert.ok(Math.abs(a.data().entities[1].angle - Math.PI / 2) < 1e-12);
+  a.cmd('TEXTEDIT 1 Nowy napis');
+  assert.equal(a.data().entities[0].text, 'Nowy napis');
+  a.cmd('SELECT 1');
+  a.cmd('TEXTH 7');
+  assert.equal(a.data().entities.find(e => e.id === 1).h, 7);
+  a.cmd('SCALE 2 10,20');
+  assert.equal(a.data().entities.find(e => e.id === 1).h, 14);
+  a.cmd('ROTATE 90 10,20');
+  assert.ok(Math.abs(a.data().entities.find(e => e.id === 1).angle - Math.PI / 2) < 1e-12);
+  a.cmd('MOVE 5,5');
+  assert.deepEqual(a.data().entities.find(e => e.id === 1).a, {
+    x: 15,
+    y: 25
+  });
+  let svg = a.run('svgExport()');
+  assert.match(svg, /<text[^>]*font-size="14"[^>]*>Nowy napis<\/text>/);
+  let dxf = a.run('dxfExport()');
+  assert.match(dxf, /TEXT/);
+  let r = require('../web/dxf-import.js').parse(dxf);
+  let texts = r.entities.filter(e => e.type === 'text').map(e => e.text).sort();
+  assert.deepEqual(texts, ['Nowy napis', 'Opis boczny']);
+  assert.match(require('../web/dxf-import.js').preview(r), /<text/);
+  a.run('validate(JSON.parse(JSON.stringify(doc)))');
+  let bad = a.data();
+  bad.entities[0].text = 'a\nb';
+  assert.throws(() => a.run(`validate(${JSON.stringify(bad)})`));
+  bad = a.data();
+  bad.version = 3;
+  assert.throws(() => a.run(`validate(${JSON.stringify(bad)})`));
+  assert.equal(a.cmd('TEXT 0,0 0 x'), false);
+  assert.equal(a.cmd('TEXTEDIT 99 x'), false);
+  assert.equal(a.cmd('T 1,1 2.5 Alias'), true);
+  assert.equal(a.data().entities.at(-1).text, 'Alias');
+  a.cmd('SELECT ALL');
+  a.cmd('MIRROR 0,0 0,10');
+  assert.equal(a.data().entities.filter(e => e.type === 'text').length, 6);
+});
+test('2.8 grips edit lines, rectangles, circles, arcs and texts', () => {
+  let a = setup();
+  a.cmd('LINE 0,0 10,0');
+  a.cmd('RECT 0,0 20,10');
+  a.cmd('CIRCLE 50,50 5');
+  a.cmd('ARC 0,0 10 0 90');
+  a.cmd('TEXT 1,1 2 X');
+  const apply = (id, index, x, y) => a.run(`(() => { let e = doc.entities.find(e => e.id === ${id}); let g = grips28(e)[${index}]; let next = clone(doc); next.entities = next.entities.map(o => o.id === ${id} ? g.apply(clone(e), pt(${x}, ${y})) : o); commit(next, [${id}]); })()`);
+  apply(1, 1, 30, 0);
+  assert.deepEqual(a.data().entities[0].b, {
+    x: 30,
+    y: 0
+  });
+  apply(1, 2, 15, 5);
+  assert.deepEqual(a.data().entities[0].a, {
+    x: 0,
+    y: 5
+  });
+  apply(2, 1, 40, -5);
+  let r = a.data().entities[1];
+  assert.deepEqual([r.a, r.b], [{
+    x: 0,
+    y: -5
+  }, {
+    x: 40,
+    y: 10
+  }]);
+  apply(3, 1, 60, 50);
+  assert.equal(a.data().entities[2].r, 10);
+  apply(3, 0, 0, 0);
+  assert.deepEqual(a.data().entities[2].c, {
+    x: 0,
+    y: 0
+  });
+  apply(4, 2, -10, 0);
+  assert.ok(Math.abs(a.data().entities[3].end - Math.PI) < 1e-12);
+  apply(5, 0, 7, 8);
+  assert.deepEqual(a.data().entities[4].a, {
+    x: 7,
+    y: 8
+  });
+  assert.equal(a.run('history.length') > 0, true);
+});
+test('2.8 pick-point move, copy, rotate and mirror tools', () => {
+  let a = setup();
+  a.cmd('LINE 0,0 10,0');
+  a.run('selected = new Set([1]); activateTool("move")');
+  a.run('addPoint(pt(0,0)); addPoint(pt(5,5))');
+  assert.deepEqual(a.data().entities[0].a, {
+    x: 5,
+    y: 5
+  });
+  a.run('activateTool("copy")');
+  a.run('addPoint(pt(5,5)); addPoint(pt(5,15)); addPoint(pt(5,25))');
+  assert.equal(a.data().entities.length, 3);
+  assert.equal(a.run('JSON.stringify([...selected])'), '[1]');
+  a.run('activateTool("rotate")');
+  a.run('addPoint(pt(5,5)); addPoint(pt(15,5)); addPoint(pt(5,20))');
+  let e = a.data().entities.find(x => x.id === 1);
+  assert.ok(Math.abs(e.b.x - 5) < 1e-9 && Math.abs(e.b.y - 15) < 1e-9);
+  a.run('activateTool("mirror")');
+  a.run('addPoint(pt(0,0)); addPoint(pt(0,10))');
+  assert.equal(a.data().entities.length, 4);
+  assert.ok(a.run('editPreview28().length') === 0);
+  a.run('selected.clear(); activateTool("move")');
+  a.run('addPoint(pt(0,0)); addPoint(pt(1,1))');
+  assert.equal(a.data().entities.length, 4);
+});
+test('2.8 teacher mission editor: build, check, store and select', () => {
+  let a = setup();
+  a.cmd('RECT 0,0 100,60');
+  a.cmd('CIRCLE 15,30 5');
+  a.cmd('TEXT 5,65 5 Płytka');
+  a.cmd('DIMH 0,0 100,0 50,-10');
+  a.map.get('mTexts').checked = true;
+  a.map.get('mDims').checked = true;
+  a.map.get('mStrict').checked = false;
+  a.map.get('mTol').value = '0.1';
+  a.map.get('mTitle').value = '';
+  a.map.get('mFromDrawing').onclick();
+  assert.equal(a.run('draft28.length'), 4);
+  assert.equal(a.map.get('mTitle').value, 'Moja misja');
+  a.map.get('mText').value = 'Narysuj płytkę.';
+  a.map.get('mTest').onclick();
+  assert.match(a.map.get('mStatus').textContent, /4\/4/);
+  a.map.get('mAdd').onclick();
+  assert.equal(a.run('custom28.length'), 1);
+  assert.equal(a.map.get('mission').value, 'c0');
+  a.map.get('check').onclick();
+  assert.match(a.map.get('missionResult').textContent, /4\/4/);
+  a.cmd('SELECT 2');
+  a.cmd('DELETE');
+  a.map.get('check').onclick();
+  assert.match(a.map.get('missionResult').textContent, /3\/4/);
+  assert.match(a.map.get('missionResult').textContent, /brak w rysunku/);
+  assert.match(a.run('localStorage.getItem("cad-mechanik-edu-missions-v1")'), /Moja misja/);
+  a.map.get('mission').value = '0';
+  a.map.get('check').onclick();
+  assert.match(a.map.get('missionResult').textContent, /0\/1/);
+  a.run('draft28.forEach(c => c.on = false)');
+  a.map.get('mAdd').onclick();
+  assert.match(a.map.get('mStatus').textContent, /przynajmniej jedno/);
 });

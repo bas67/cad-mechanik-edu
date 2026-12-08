@@ -10,12 +10,14 @@ License: [AGPL-3.0-or-later](LICENSE) · [Code signing policy](CODE_SIGNING_POLI
 ## Features
 
 - 2D drafting: lines, polylines, rectangles, circles, arcs, polygons, precise coordinates (`@dx,dy`, `@L<angle`),
-  object snaps, layers, command console with 100+ commands (LINE, RECT, OFFSET, TRIM, FILLET, ARRAY …).
+  object snaps, layers, text labels, mouse editing with grips and pick-point Move / Copy / Rotate / Mirror,
+  command console with 100+ commands (LINE, RECT, TEXT, OFFSET, TRIM, FILLET, ARRAY …).
 - Technical drawing: dimensions, tolerances and fit designations (e.g. H7), sections, hatching, orthographic views,
   title block / sheet printing, SVG and DXF export, DXF import.
 - Parts library (bolts, nuts, shafts, bearings, gears, flanges, pistons, brake discs …), 3D modelling
   (extrude, revolve, primitives), 12 V automotive circuit lab.
-- CAD Academy: 44 guided missions with automatic checking; built-in help centre (PL/EN/DE).
+- CAD Academy: 44 guided missions with automatic checking, plus teacher missions: draw a model solution,
+  turn it into a `.cad-mission.json` file and let students check their drawings against it; built-in help centre (PL/EN/DE).
 - Optional school portal (PHP + SQLite): classes and join codes, assignments and grading, exams with
   certificates, CAD Cloud with versions and sharing, team projects, signed desktop updates.
 - Works offline. Projects are stored locally (browser storage or the user's files).
@@ -76,7 +78,9 @@ Electron and Chromium are distributed under their own licenses (MIT/BSD, include
 
 **CAD Mechanik EDU** to bezpłatny, otwarty (AGPL-3.0) edukacyjny program CAD 2D/3D dla technikum
 mechanicznego i samochodowego: rysunek techniczny, wymiarowanie, tolerancje i pasowania, biblioteka części,
-modelowanie 3D, pracownia elektrotechniki 12 V i Akademia CAD z 44 misjami sprawdzanymi automatycznie.
+modelowanie 3D, pracownia elektrotechniki 12 V i Akademia CAD z 44 misjami sprawdzanymi automatycznie
+oraz własnymi misjami nauczyciela tworzonymi z rysunku wzorcowego. Teksty na rysunku, edycja myszą uchwytami,
+przesuwanie, kopiowanie, obrót i lustro przez wskazanie punktów.
 Działa w przeglądarce, na Windows i Linuksie, także bez internetu.
 
 - Pobieranie: [Releases](https://github.com/bas67/cad-mechanik-edu/releases) – instalator dla ucznia

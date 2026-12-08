@@ -48,7 +48,7 @@ test('read local project and reject oversize', async () => {
     });
   }
 });
-test('desktop accepts versions 2/3 and rejects unsupported versions', () => {
+test('desktop accepts versions 2–4 and rejects unsupported versions', () => {
   assert.equal(payload('project', JSON.stringify({
     version: 2,
     layers: [],
@@ -60,8 +60,25 @@ test('desktop accepts versions 2/3 and rejects unsupported versions', () => {
     entities: []
   })).ext, 'json');
   assert.equal(payload('sheet', '<svg/>').defaultName, 'arkusz.svg');
-  assert.throws(() => payload('project', JSON.stringify({
+  assert.equal(payload('project', JSON.stringify({
     version: 4,
+    layers: [],
+    entities: []
+  })).ext, 'json');
+  assert.equal(payload('mission', JSON.stringify(require('../web/missions.js').create({
+    title: 'Test',
+    criteria: [{
+      kind: 'circle',
+      c: {
+        x: 0,
+        y: 0
+      },
+      r: 5
+    }]
+  }))).ext, 'json');
+  assert.throws(() => payload('mission', '{"format":"x"}'));
+  assert.throws(() => payload('project', JSON.stringify({
+    version: 5,
     layers: [],
     entities: []
   })));

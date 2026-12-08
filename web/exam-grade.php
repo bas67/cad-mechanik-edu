@@ -5,7 +5,7 @@ function exPoint(mixed $p,float $x,float $y): bool {return is_array($p)&&exNear(
 function exVector(mixed $p,array $v): bool {if(!is_array($p)||!array_is_list($p)||count($p)!==count($v))return false;foreach($v as $i=>$x)if(!exNear($p[$i],$x))return false;return true;}
 function examPractical(string $task,array $p): int {
  if($task==='plate'){
-  if(!in_array($p['version']??0,[1,2,3],true)||!is_array($p['entities']??null)||count($p['entities'])>10000||!is_array($p['layers']??null)||count($p['layers'])>100)return 0;
+  if(!in_array($p['version']??0,[1,2,3,4],true)||!is_array($p['entities']??null)||count($p['entities'])>10000||!is_array($p['layers']??null)||count($p['layers'])>100)return 0;
   $rect=false;$holes=[false,false];$edges=[false,false,false,false];$corners=[[0,0],[100,0],[100,60],[0,60]];
   foreach($p['entities'] as $e){if(!is_array($e))continue;$a=$e['a']??null;$b=$e['b']??null;$type=$e['type']??'';if($type==='rect'&&((exPoint($a,0,0)&&exPoint($b,100,60))||(exPoint($b,0,0)&&exPoint($a,100,60))||(exPoint($a,0,60)&&exPoint($b,100,0))||(exPoint($b,0,60)&&exPoint($a,100,0))))$rect=true;
    if($type==='line')foreach($corners as $i=>$c){$d=$corners[($i+1)%4];if((exPoint($a,...$c)&&exPoint($b,...$d))||(exPoint($b,...$c)&&exPoint($a,...$d)))$edges[$i]=true;}

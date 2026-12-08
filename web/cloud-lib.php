@@ -8,7 +8,7 @@ function cloudInt(mixed $v,int $min=1): int {$n=filter_var($v,FILTER_VALIDATE_IN
 function cloudPayload(array $d): array {
  if(($d['format']??null)==='cad-electrical-1'&&is_array($d['components']??null)&&count($d['components'])<=80&&is_string($d['title']??null))$kind='electrical';
  elseif(($d['format']??null)==='cad-edu-3d'&&($d['version']??null)===1&&is_array($d['objects']??null)&&count($d['objects'])<=40)$kind='3d';
- elseif(in_array($d['version']??null,[1,2,3],true)&&is_array($d['entities']??null)&&is_array($d['layers']??null)&&count($d['entities'])<=10000&&count($d['layers'])<=100)$kind='2d';
+ elseif(in_array($d['version']??null,[1,2,3,4],true)&&is_array($d['entities']??null)&&is_array($d['layers']??null)&&count($d['entities'])<=10000&&count($d['layers'])<=100)$kind='2d';
  else cloudFail('Nieobsługiwany format projektu CAD.');
  $raw=json_encode($d,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);$bytes=strlen($raw);if($bytes>CLOUD_LIMIT)cloudFail('Projekt przekracza 1 MB.');return [$kind,$raw,$bytes,hash('sha256',$raw)];
 }

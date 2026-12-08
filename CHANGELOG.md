@@ -1,5 +1,17 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.8.0 — Teksty, edycja myszą i misje nauczyciela
+- Tekst na rysunku: narzędzie Tekst (T), polecenia TEXT X,Y wysokość [<kąt] treść, TEXTEDIT ID treść, TEXTH wysokość; dwuklik na tekście otwiera edycję; domyślna wysokość w USTAWIENIACH.
+- Teksty działają z MOVE, COPY, ROTATE, SCALE, MIRROR i szykami, trafiają do SVG, DXF (polskie znaki jako \U+XXXX, Ø/°/± jako %%c/%%d/%%p) i do arkusza.
+- Import DXF czyta TEXT i MTEXT (formatowanie MTEXT usuwane, znaki specjalne zamieniane), podgląd importu pokazuje napisy.
+- Edycja uchwytami: zaznaczony obiekt ma niebieskie uchwyty; przeciąganie zmienia końce linii, narożniki prostokąta, promień okręgu, końce łuku, położenie wymiaru i tekstu; uchwyt środka przesuwa obiekt; działa przyciąganie do innych obiektów.
+- Nowe narzędzia w sekcji MODYFIKUJ: Przesuń (W), Kopiuj (K, wiele kopii do Esc), Obróć (O, środek + odniesienie + kierunek, z Orto co 15°), Lustro – wszystkie z podglądem na żywo.
+- Misje nauczyciela (AKADEMIA CAD → Misje nauczyciela…): kryteria tworzone z rysunku wzorcowego (linie, prostokąty, okręgi, łuki, teksty, wymiary), tolerancja, tryb „bez zbędnych obiektów”, test na wzorze, zapis pliku .cad-mission.json, wczytywanie plików, do 20 misji w programie.
+- Sprawdzanie misji nauczyciela podaje szczegóły błędów (np. „najbliżej: Ø20 w (15, 30)”, brakujące wymiary, zbędne obiekty) i uznaje prostokąt narysowany czterema liniami.
+- Format projektu w wersji 4 tylko dla rysunków z tekstem (starsze projekty bez zmian); portal, CAD Cloud, zespoły i aplikacja desktopowa przyjmują wersję 4.
+- Pomoc F1: nowe tematy „Teksty i opisy”, „Edycja myszą”, „Misje nauczyciela” i polecenia TEXT/TEXTEDIT/TEXTH; tłumaczenia EN/DE.
+- Klucze localStorage i baza SQLite bez zmian; nowy klucz cad-mechanik-edu-missions-v1 na misje nauczyciela.
+
 ## 2.7.1 — Odświeżony interfejs Web i Desktop
 - Pasek górny w jednym rzędzie: menu Plik / Pracownie / Szkoła i chmura / Widok, szybkie przyciski Otwórz, Zapisz, Cofnij, Ponów.
 - Panel narzędzi: zwijane sekcje (stan zapamiętywany), ikony wektorowe narzędzi, widoczne skróty klawiszowe, nazwy sekcji bez numerów wersji; narzędzia wymiarowe przeniesione do sekcji WYMIAROWANIE.

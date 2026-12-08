@@ -116,6 +116,7 @@
         if (onArc(e, q)) push('QUAD', q);
       }
     }
+    if (e.type === 'text') push('END', e.a);
     if (e.type === 'dim' || e.type === 'tdim') {
       push('END', e.a);
       push('END', e.b);

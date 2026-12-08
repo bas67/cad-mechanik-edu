@@ -87,6 +87,57 @@
         "figure": "disc"
       },
       {
+        "id": "text",
+        "category": "drawing",
+        "title": {
+          "pl": "Teksty i opisy",
+          "en": "Texts and labels",
+          "de": "Texte und Beschriftungen"
+        },
+        "body": {
+          "pl": "Narzędzie Tekst (T) wstawia jednoliniowy napis: wskaż lewy dolny punkt i wpisz treść. Domyślną wysokość ustawisz w USTAWIENIACH lub poleceniem TEXTH. Dwuklik na tekście otwiera edycję; TEXTEDIT zmienia treść po ID. Teksty można przesuwać, obracać, skalować i odbijać, trafiają do SVG, DXF i arkusza. Projekt z tekstem ma format w wersji 4 (otworzy go wersja 2.8 lub nowsza).",
+          "en": "The Text tool (T) places a single-line label: pick the lower-left point and type the content. Set the default height in SETTINGS or with TEXTH. Double-click a text to edit it; TEXTEDIT changes content by ID. Texts can be moved, rotated, scaled and mirrored and are exported to SVG, DXF and the sheet. A project with text uses file format version 4 (opens in 2.8 or newer).",
+          "de": "Das Werkzeug Text (T) setzt eine einzeilige Beschriftung: Punkt unten links wählen und Inhalt eingeben. Die Standardhöhe stellst du in EINSTELLUNGEN oder mit TEXTH ein. Doppelklick auf einen Text öffnet die Bearbeitung; TEXTEDIT ändert den Inhalt per ID. Texte lassen sich verschieben, drehen, skalieren und spiegeln und werden nach SVG, DXF und ins Blatt exportiert. Ein Projekt mit Text nutzt Dateiformat 4 (ab Version 2.8)."
+        },
+        "example": "TEXT 0,65 5 Płytka montażowa\nTEXT 110,0 3.5 <90 Widok z boku\nTEXTEDIT 1 Płytka 100×60",
+        "steps": null,
+        "figure": "plate"
+      },
+      {
+        "id": "grips",
+        "category": "drawing",
+        "title": {
+          "pl": "Edycja myszą: uchwyty, przesuwanie, kopiowanie, obrót",
+          "en": "Mouse editing: grips, move, copy, rotate",
+          "de": "Bearbeiten mit der Maus: Griffe, Verschieben, Kopieren, Drehen"
+        },
+        "body": {
+          "pl": "Zaznacz obiekt narzędziem Wybierz – pojawią się niebieskie uchwyty. Przeciągnij uchwyt końca, narożnika lub kwadrantu, aby zmienić kształt; uchwyt środka przesuwa cały obiekt. Działa przyciąganie do punktów innych obiektów. W grupie MODYFIKUJ: Przesuń (W) – punkt bazowy i docelowy; Kopiuj (K) – punkt bazowy i dowolnie wiele miejsc kopii, Esc kończy; Obróć (O) – środek, punkt odniesienia i nowy kierunek (z Orto co 15°); Lustro – dwa punkty osi. Każdą zmianę cofniesz Ctrl+Z.",
+          "en": "Select an object with the Select tool – blue grips appear. Drag an end, corner or quadrant grip to reshape; the centre grip moves the whole object. Object snaps work while dragging. In MODIFY: Move (W) – base and destination point; Copy (K) – base point and any number of copy locations, Esc ends; Rotate (O) – centre, reference point and new direction (15° steps with Ortho); Mirror – two axis points. Undo any change with Ctrl+Z.",
+          "de": "Wähle ein Objekt mit dem Auswahlwerkzeug – blaue Griffe erscheinen. Ziehe einen End-, Eck- oder Quadrantengriff zum Umformen; der Mittelgriff verschiebt das ganze Objekt. Objektfang funktioniert beim Ziehen. In ÄNDERN: Verschieben (W) – Basis- und Zielpunkt; Kopieren (K) – Basispunkt und beliebig viele Kopierorte, Esc beendet; Drehen (O) – Drehpunkt, Bezugspunkt und neue Richtung (mit Ortho in 15°-Schritten); Spiegeln – zwei Achspunkte. Jede Änderung mit Strg+Z rückgängig."
+        },
+        "example": "RECT 0,0 40,20\nSELECT 1",
+        "steps": null,
+        "figure": "coordinates"
+      },
+      {
+        "id": "missions",
+        "category": "teacher",
+        "title": {
+          "pl": "Misje nauczyciela – własne zadania z automatycznym sprawdzaniem",
+          "en": "Teacher missions – own tasks with automatic checking",
+          "de": "Lehrer-Aufgaben – eigene Aufgaben mit automatischer Prüfung"
+        },
+        "body": {
+          "pl": "Narysuj wzorcowe rozwiązanie, otwórz AKADEMIA CAD → Misje nauczyciela… i kliknij „Pobierz kryteria z rysunku”. Odznacz elementy, których nie chcesz sprawdzać, ustaw tolerancję i opcję „Bez zbędnych obiektów”, a potem „Sprawdź na bieżącym rysunku” (wzór musi dać 100%). Zapisz plik .cad-mission.json i przekaż uczniom albo dodaj misję do listy w tym programie. Uczeń wczytuje plik, wybiera misję z gwiazdką i klika „Sprawdź rysunek” – zobaczy, które elementy są poprawne, a przy błędnych podpowiedź, np. najbliższy znaleziony okrąg. Prostokąt narysowany czterema liniami też się liczy. Wyniki misji nauczyciela nie trafiają do dziennika postępów.",
+          "en": "Draw the model solution, open CAD ACADEMY → Teacher missions… and click “Take criteria from the drawing”. Untick items you do not want to check, set the tolerance and “No extra objects”, then “Test on the current drawing” (the model must score 100%). Save the .cad-mission.json file for students or add the mission to the list in this program. Students load the file, choose the starred mission and click “Check drawing” – they see which items are correct and, for wrong ones, a hint such as the nearest circle found. A rectangle drawn as four lines also counts. Teacher mission results are not stored in the progress log.",
+          "de": "Zeichne die Musterlösung, öffne CAD-AKADEMIE → Lehrer-Aufgaben… und klicke „Kriterien aus Zeichnung übernehmen“. Wähle nicht zu prüfende Elemente ab, stelle Toleranz und „Keine überflüssigen Objekte“ ein, dann „An aktueller Zeichnung testen“ (das Muster muss 100 % erreichen). Speichere die Datei .cad-mission.json für Schüler oder füge die Aufgabe der Liste hinzu. Schüler laden die Datei, wählen die Aufgabe mit Stern und klicken „Zeichnung prüfen“ – sie sehen korrekte Elemente und bei Fehlern einen Hinweis, z. B. den nächstgelegenen Kreis. Ein Rechteck aus vier Linien zählt ebenfalls. Ergebnisse von Lehrer-Aufgaben werden nicht im Fortschrittsprotokoll gespeichert."
+        },
+        "example": "RECT 0,0 100,60\nCIRCLE 15,30 5\nTEXT 0,65 5 Płytka",
+        "steps": null,
+        "figure": "plate"
+      },
+      {
         "id": "dimensions",
         "category": "drawing",
         "title": {
@@ -516,6 +567,39 @@
       }
     ],
     "commands": [{
+        "cmd": "TEXT",
+        "title": {
+          "pl": "Tekst",
+          "en": "Text",
+          "de": "Text"
+        },
+        "example": "TEXT 0,65 5 Płytka montażowa",
+        "topic": "text",
+        "syntax": "TEXT X,Y wysokość [<kąt] treść"
+      },
+      {
+        "cmd": "TEXTEDIT",
+        "title": {
+          "pl": "Zmień treść tekstu",
+          "en": "Edit text content",
+          "de": "Textinhalt ändern"
+        },
+        "example": "TEXTEDIT 1 Nowa treść",
+        "topic": "text",
+        "syntax": "TEXTEDIT ID treść"
+      },
+      {
+        "cmd": "TEXTH",
+        "title": {
+          "pl": "Wysokość tekstu",
+          "en": "Text height",
+          "de": "Texthöhe"
+        },
+        "example": "TEXTH 3.5",
+        "topic": "text",
+        "syntax": "TEXTH wysokość"
+      },
+      {
         "cmd": "LINE",
         "title": {
           "pl": "Linia",

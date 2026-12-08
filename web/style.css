@@ -1172,13 +1172,15 @@ body.hide-console .console {
 }
 
 #tools,
-#dimTools {
+#dimTools,
+#modTools {
   display: flex;
   flex-direction: column;
   gap: 3px
 }
 
-#dimTools {
+#dimTools,
+#modTools {
   margin-bottom: 3px;
   padding-bottom: 5px;
   border-bottom: 1px dashed #2b3d52
@@ -1589,13 +1591,15 @@ button.danger:hover {
   .grp.collapsed .grpBody,
   .grpBody,
   #tools,
-  #dimTools {
+  #dimTools,
+  #modTools {
     display: flex;
     flex-direction: row;
     gap: 4px
   }
 
-  #dimTools {
+  #dimTools,
+  #modTools {
     border: 0;
     margin: 0;
     padding: 0
@@ -1736,4 +1740,102 @@ main {
 
 .srcLink:hover {
   color: var(--accent)
+}
+
+/* ===== 2.8.0 teacher missions ===== */
+#missionEditorOpen {
+  margin-top: 4px
+}
+
+.missionDialog {
+  width: min(760px, 96vw);
+  max-height: 92vh
+}
+
+.missionDialog .mForm {
+  display: grid;
+  gap: 8px
+}
+
+.missionDialog .mForm label {
+  display: grid;
+  gap: 3px
+}
+
+.missionDialog textarea,
+.missionDialog .mForm input:not([type="checkbox"]) {
+  width: 100%;
+  box-sizing: border-box
+}
+
+.missionDialog .mOpts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: end
+}
+
+.missionDialog .mOpts label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 6px
+}
+
+.mCriteria {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid #2b3d52;
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: grid;
+  gap: 2px;
+  font-size: 13px
+}
+
+.mCriteria label {
+  display: flex;
+  gap: 6px;
+  align-items: center
+}
+
+#mStatus {
+  min-height: 1.3em;
+  margin: 6px 0;
+  white-space: pre-line
+}
+
+.mList {
+  display: grid;
+  gap: 4px
+}
+
+.mItem {
+  display: flex;
+  gap: 6px;
+  align-items: center
+}
+
+.mItem span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+#missionResult {
+  white-space: pre-line
+}
+
+.missionDialog textarea {
+  font: inherit;
+  color: var(--ink);
+  background: #203248;
+  border: 1px solid #3c5169;
+  border-radius: var(--radius);
+  padding: 7px 9px;
+  resize: vertical
+}
+
+.missionDialog textarea:focus-visible {
+  outline: 2px solid var(--accent)
 }

@@ -5,11 +5,11 @@ const test = require('node:test'),
 const D = require('../web/help-data.js'),
   C = require('../web/help-core.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-test('help has 25 unique topics and 57 unique command entries', () => {
-  assert.equal(D.topics.length, 25);
-  assert.equal(new Set(D.topics.map(t => t.id)).size, 25);
-  assert.equal(D.commands.length, 57);
-  assert.equal(new Set(D.commands.map(c => c.cmd)).size, 57);
+test('help has 28 unique topics and 60 unique command entries', () => {
+  assert.equal(D.topics.length, 28);
+  assert.equal(new Set(D.topics.map(t => t.id)).size, 28);
+  assert.equal(D.commands.length, 60);
+  assert.equal(new Set(D.commands.map(c => c.cmd)).size, 60);
 });
 test('all topics and commands have three languages, valid links, and complete tutorials', () => {
   for (const t of D.topics) {
@@ -35,7 +35,7 @@ test('search is accent insensitive and ranks exact commands first', () => {
 test('search supports aliases, categories, multiple words and no results', () => {
   assert.equal(C.search(D, 'REC', 'pl')[0].id, 'RECT');
   assert.equal(C.search(D, '', 'en', 'tutorial').length, 4);
-  assert.equal(C.search(D, '', 'pl', 'commands').length, 57);
+  assert.equal(C.search(D, '', 'pl', 'commands').length, 60);
   assert.ok(C.search(D, 'modelowanie 3d', 'pl').some(x => x.id === 'model'));
   assert.equal(C.search(D, 'no-such-topic-x7', 'de').length, 0);
 });
@@ -72,7 +72,7 @@ test('help assets present in HTML, PWA and Electron allowlist and test server', 
   assert.equal((html.match(/id="closeHelp"/g) || []).length, 1);
 });
 test('version bump leaves storage keys and database schema unchanged', () => {
-  assert.equal(require('../package.json').version, '2.7.1');
-  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.7.1'));
-  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.7.1'));
+  assert.equal(require('../package.json').version, '2.8.0');
+  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.8.0'));
+  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.8.0'));
 });
