@@ -1,4 +1,4 @@
-const CACHE = 'cad-mechanik-edu-2.9.1';
+const CACHE = 'cad-mechanik-edu-2.9.2';
 const FILES = ['./', './index.html', './style.css', './help.css', './help-data.js', './help-core.js', './help-ui.js',
   './ui-shell.js', './help-plate.svg', './help-disc.svg', './help-section.svg', './help-tube.svg',
   './help-circuit.svg', './help-coordinates.svg', './locale-data.js', './locale.js', './app.js', './geometry.js',

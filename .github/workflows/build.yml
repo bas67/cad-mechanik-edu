@@ -1,7 +1,7 @@
 # CAD Mechanik EDU – build, test, SignPath code signing and release.
 #
 # Every push / pull request: tests + unsigned Windows and Linux builds (artifacts for testing).
-# Tag v<version> (e.g. v2.9.1): additionally signs with SignPath (two manual approvals)
+# Tag v<version> (e.g. v2.9.2): additionally signs with SignPath (two manual approvals)
 # and creates a DRAFT GitHub release that the maintainer publishes.
 #
 # SignPath configuration (repository settings):

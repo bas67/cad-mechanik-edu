@@ -345,3 +345,88 @@ ul.autocheck {
   padding-left: 1.2em;
   color: #e8c788
 }
+
+/* 2.9.2 account management */
+button.small {
+  padding: 2px 8px;
+  font-size: .82em;
+  margin-left: 6px
+}
+
+td form {
+  display: inline
+}
+
+details.danger-zone summary {
+  color: #ff9d8a;
+  cursor: pointer
+}
+
+body.credentials .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px
+}
+
+body.credentials .card {
+  border: 1px dashed #7d8da0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  break-inside: avoid
+}
+
+body.credentials .card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 6px 0
+}
+
+body.credentials .card dt {
+  color: #8aa0b8
+}
+
+body.credentials .card dd {
+  margin: 0;
+  word-break: break-all
+}
+
+body.credentials .card code {
+  font-size: 1.1em
+}
+
+body.credentials .card p {
+  font-size: .8em;
+  margin: 4px 0 0
+}
+
+@media print {
+  body.credentials {
+    background: #fff;
+    color: #000
+  }
+
+  body.credentials .noprint {
+    display: none
+  }
+
+  body.credentials .card {
+    border-color: #000;
+    color: #000
+  }
+
+  body.credentials .card dt {
+    color: #333
+  }
+
+  body.credentials .card code {
+    color: #000;
+    background: none;
+    font-weight: 700
+  }
+}
+
+.notice.warn {
+  border-color: #e8a33d;
+  background: rgba(232, 163, 61, .12)
+}

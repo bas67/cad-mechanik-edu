@@ -41,7 +41,7 @@ signed with this project's certificate.
 ## Verification
 
 ```powershell
-Get-AuthenticodeSignature .\CAD-Mechanik-EDU-2.9.1-Setup-x64.exe | Format-List Status, SignerCertificate
+Get-AuthenticodeSignature .\CAD-Mechanik-EDU-2.9.2-Setup-x64.exe | Format-List Status, SignerCertificate
 ```
 
 Status must be `Valid` and the signer `SignPath Foundation`. Compare the file hash with `SHA256SUMS.txt` from the release.

@@ -1,5 +1,13 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.9.2 — Konta w portalu: blokada logowania, usuwanie kont, import uczniów
+- Blokada logowania liczona dla loginu (8 nieudanych prób / 15 min), a nie dla całej sieci szkoły; osobny wysoki limit dla adresu IP (300 nieudanych prób / 15 min) chroni przed masowym zgadywaniem. Udane logowanie zeruje licznik loginu.
+- Rejestracja z kodem klasy ma własny limit nieudanych prób z jednej sieci.
+- Nauczyciel: „Dodaj uczniów z listy” – wklejona lista „Imię Nazwisko” (opcjonalnie „;login”) tworzy konta w klasie z unikalnymi loginami i jednorazowymi hasłami; kartki z danymi logowania do wydruku pokazują się tylko raz (hasła nie są zapisywane jawnie).
+- Nauczyciel: przycisk „Nowe hasło” przy uczniu swojej klasy – nowe jednorazowe hasło na kartce i odblokowanie loginu.
+- Administrator: „Usuń konto i dane (RODO)” z potwierdzeniem loginem – usuwa konto ucznia lub nauczyciela bez klas wraz z pracami, wynikami, egzaminami, chmurą, tokenami i aktywnością w zespołach; autor wersji w projektach zespołowych jest anonimizowany, aby zachować spójność historii.
+- Nowe testy tests/accounts.test.php.
+
 ## 2.9.1 — Automatyczne połączenie edytora z kontem portalu
 - Edytor Web otwarty na tym samym serwerze co portal sam łączy się z CAD Cloud kontem zalogowanym w portalu – bez kopiowania tokenu; połączenie wraca po odświeżeniu strony, dopóki trwa sesja portalu.
 - Serwer wydaje edytorowi krótki token (12 h, jeden na sesję, opis „Edytor – sesja portalu”) tylko na żądanie POST z nagłówkiem X-CAD-Session z tej samej domeny; wylogowanie z portalu unieważnia ten token.
