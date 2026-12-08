@@ -1,0 +1,1 @@
+Katalog publicznych instalatorów. Wgrywaj wyłącznie podpisane wydania .exe, .AppImage, .dmg o nazwie zgodnej z manifestem. Wyłącz listowanie katalogu i wykonywanie skryptów na serwerze. Nie umieszczaj tutaj kluczy, bazy danych ani plików prywatnych.

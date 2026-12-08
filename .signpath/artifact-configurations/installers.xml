@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installers" – step 2:
+     both NSIS installers built from the signed application (ZIP uploaded by GitHub Actions). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="CAD-Mechanik-EDU-${version}-Setup-x64.exe" product-name="CAD Mechanik EDU" product-version="${version}.0">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="CAD-Mechanik-EDU-${version}-Setup-AllUsers-x64.exe" product-name="CAD Mechanik EDU" product-version="${version}.0">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

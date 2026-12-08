@@ -1,0 +1,21 @@
+{
+  "format": "cad-edu-3d",
+  "version": 1,
+  "objects": [
+    {
+      "type": "TUBE",
+      "params": [
+        80,
+        50,
+        120
+      ],
+      "profile": [],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "segments": 64
+    }
+  ]
+}

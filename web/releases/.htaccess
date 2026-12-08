@@ -1,0 +1,17 @@
+# Katalog instalatorów: tylko pobieranie plików, bez wykonywania skryptów i bez listowania.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<IfModule mod_mime.c>
+  AddType application/octet-stream .exe .AppImage .deb .dmg .zip
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Content-Disposition "attachment"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

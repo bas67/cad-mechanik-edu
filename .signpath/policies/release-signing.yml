@@ -1,0 +1,8 @@
+# Reference copy of the SignPath "release-signing" policy for project "cad-mechanik-edu".
+# Paste into SignPath: Project → Signing policies → release-signing → Policies.
+# Approval: manual, approver = @bas67 (see CODE_SIGNING_POLICY.md).
+github-build-policies:
+  version: '1.0'
+  disallow_reruns: false
+  runners:
+    require_github_hosted: true

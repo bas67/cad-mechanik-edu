@@ -1,0 +1,72 @@
+# CAD Mechanik EDU — CHANGELOG
+
+## 2.7.1 — Odświeżony interfejs Web i Desktop
+- Pasek górny w jednym rzędzie: menu Plik / Pracownie / Szkoła i chmura / Widok, szybkie przyciski Otwórz, Zapisz, Cofnij, Ponów.
+- Panel narzędzi: zwijane sekcje (stan zapamiętywany), ikony wektorowe narzędzi, widoczne skróty klawiszowe, nazwy sekcji bez numerów wersji; narzędzia wymiarowe przeniesione do sekcji WYMIAROWANIE.
+- Widok: chowanie panelu narzędzi, panelu właściwości i konsoli; przycisk i skrót F „Dopasuj widok”.
+- Telefon / wąskie okno: menu pod przyciskiem ☰, narzędzia w przewijanym pasku, większe płótno.
+- „Nowy rysunek”: okno z przyciskami (Najpierw zapisz / Wyczyść i utwórz nowy / Anuluj) zamiast wpisywania TAK, działa także w EN/DE.
+- Konsola potwierdza polecenia SELECT, MOVE, COPY, ROTATE, SCALE, TRIM, EXTEND, DIMTOL, DIMFIT, DIMAPPLY.
+- Poprawna odmiana liczebników (1 obiekt, 3 obiekty, 5 obiektów); pasek stanu po angielsku i niemiecku.
+- Panel Właściwości przy dużym zaznaczeniu pokazuje podsumowanie i 6 pierwszych obiektów.
+- Web: Ctrl+S zapisuje projekt, Ctrl+O otwiera; komunikat o nowej wersji PWA z przyciskiem Odśwież.
+- Desktop: nowe menu (Pracownie, Szkoła, Widok), skróty Ctrl+P (arkusz), Ctrl+Z/Ctrl+Y opisane w menu, powiększanie interfejsu, zapamiętywanie rozmiaru i położenia okna.
+- Portal: egzamin zapamiętuje zaznaczone odpowiedzi do oddania (odświeżenie strony nie kasuje pracy) i ostrzega przed zamknięciem karty.
+- Portal: role i statusy po polsku/angielsku/niemiecku (zamiast student/running/submitted), jednolity numer wersji na wszystkich stronach, aktualny opis tokenu CAD Cloud.
+- Serwer: pliki .htaccess (przekazanie nagłówka Authorization dla CAD Cloud Sync na Apache/FastCGI, brak listowania katalogów, blokada skryptów w releases/), odczyt tokenu także z REDIRECT_HTTP_AUTHORIZATION.
+- Instalatory Windows: wariant dla bieżącego użytkownika i dla całej pracowni (Program Files, /S, /NODESKTOP, /D=), skrypty instaluj-pracownia.cmd, odinstaluj-pracownia.cmd, instaluj-zdalnie.ps1.
+- Wydanie jednym poleceniem: tools/wydanie-windows.ps1 (klucz wydawcy, budowa, podpis Authenticode, instalatory, manifest aktualizacji) i tools/wydanie-linux.sh. Instrukcja: docs/WDROZENIE-SZKOLA.md.
+- Test zgodności PHP jest pomijany, gdy PHP nie jest zainstalowane (budowa na Windows).
+- Open source: licencja GNU AGPL-3.0-or-later, README dla GitHuba, CODE_SIGNING_POLICY.md, PRIVACY.md, SECURITY.md, CONTRIBUTING.md; link „Kod źródłowy” w edytorze, portalu i oknie „O programie”.
+- Czytelny kod źródłowy JavaScript/CSS (sformatowany, bez zmian działania).
+- GitHub Actions: testy (Node + PHP), budowa Windows i Linux, podpis SignPath (program, potem instalatory), szkic wydania z SHA256SUMS. Instrukcja: docs/SIGNPATH.md.
+- Metadane: nazwa „CAD Mechanik EDU” i wersja 2.7.1.0 jednakowe w programie i instalatorach; skrypty z polskimi znakami zapisane w UTF-8 z BOM (poprawne znaki w instalatorze i w Windows PowerShell 5.1).
+- Bez zmiany formatu projektu, kluczy localStorage i bazy SQLite.
+
+## 2.7.0 — Professional Help Center
+- Pomoc kontekstowa F1, wyszukiwanie i kategorie.
+- 25 tematów, 57 poleceń, 4 samouczki, 6 ilustracji oraz podręczniki PL/EN/DE.
+- Pomoc offline w PWA i Electron; zachowana starsza dokumentacja.
+- Bez migracji SQLite i bez zmiany formatu projektu.
+
+# 2.6.0 — Team Collaboration Center
+
+- Zespoły klasowe z rolami, folderami i własną biblioteką projektów.
+- Wersjonowanie z kontrolą konfliktów, komentarze, recenzje i zadania.
+- Raport CSV, rejestr aktywności, portal teams.php i wejście z Web/Electron.
+- Dziewięć nowych tabel SQLite; zachowano poprzednie moduły.
+- 120 testów Node, 29 testów SQLite i 53 sprawdzenia PHP; brak testu integracji PDO SQLite i instalatora.
+
+# 2.5.0 — International Language Center
+
+- PL/EN/DE: ustawienie języka z zapamiętywaniem i fallbackiem.
+- 44 tłumaczenia misji, 36 pytań szkolnych i 12 treningowych, trzy zadania praktyczne.
+- Skrócona pomoc F1 EN/DE, słownik CAD, lokalizacja głównych etykiet portalu i certyfikatów.
+- Zachowane formaty, baza i silnik 2.4.0; brak nowej migracji.
+- Lokalizacja częściowa: starsze komunikaty oraz natywne menu Electron nadal PL.
+
+# CAD Mechanik EDU — historia zmian
+
+## 2.4.0 — Examination & Certification Center
+- 36 pytań szkolnych, 12 pytań treningowych, trzy zadania praktyczne i losowanie odpowiedzi.
+- Kreator egzaminów, serwerowy limit czasu, pojedyncze podejście, ocena teorii i praktyki, raport CSV.
+- Certyfikaty edukacyjne do wydruku/PDF, losowy numer i unieważnianie, publiczna weryfikacja bez danych ucznia.
+- Trening offline Web/Electron, lokalna historia i jej kopia zapasowa; trzy nowe tabele SQLite.
+
+## 2.3.0 — Desktop Update Center
+- Weryfikacja manifestów RSA 3072+ / SHA-256, podpisy PKCS#1 v1.5, przypięty klucz publiczny.
+- Kanały Stable i Beta, oddzielne wydania na platformy i architektury.
+- Pobieranie HTTPS bez przekierowań, kontrola rozmiaru i sumy SHA-256, atomowe przeniesienie zweryfikowanego pakietu.
+- Lista pobranych pakietów, ponowna weryfikacja i ręczna instalacja; automatyczny downgrade zablokowany.
+- Kopia lokalnych projektów i kolejek bez tokenów; narzędzie wyodrębniania kopii.
+- Panel publikowania podpisanych manifestów dla administratora.
+- Opcjonalne sprawdzanie wydań przy uruchomieniu. Aktualizacja PWA przez wdrożenie plików.
+
+## 2.2.0 — Universal Cloud Sync
+Kolejka offline, synchronizacja, wykrywanie konfliktów, tokeny Electron, synchronizacja postępów.
+
+## 2.1.0 — CAD Cloud
+Prywatne projekty, foldery, wersjonowanie, udostępnianie nauczycielowi.
+
+## 2.0.0 — Education Management Center
+Role administratora, nauczyciela i ucznia, 44 misje, klasy i oceny.

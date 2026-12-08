@@ -1,0 +1,41 @@
+CAD Mechanik EDU 2.7.0 — pomoc: INSTRUKCJA-HELP.md. Wgraj cały pakiet i zachowaj bazę, konfigurację oraz releases.
+
+CAD Mechanik EDU 2.3.0 — aktualizacja: patrz INSTRUKCJA-SYNC.md.
+
+CAD Mechanik EDU 2.3.0
+# CAD Mechanik EDU 2.3.0 – Education Management Center
+
+Aktualizacja istniejącej wersji 1.9.0. Zachowano wszystkie 44 misje oraz CAD 2D, DXF, modelowanie 3D i laboratorium elektryczne. Nowy moduł edukacyjny ma dwa tryby: bez konta (lokalny, również offline) oraz szkolny (PHP 8.2+ / PDO SQLite, HTTPS). Format projektów CAD bez zmian.
+
+## Uruchomienie WEB
+
+1. Zrób kopię starej instalacji i projektów. Wgraj całą zawartość `web/` do subdomeny `cad.komputerowka.pl` lub innej. Wersja bez kont działa statycznie, bez PHP. Portal szkolny jest pod `edu.php`.
+2. Włącz PHP 8.2+ z PDO SQLite (`pdo_sqlite`), HTTPS oraz upload plików (co najmniej 1 MB, `post_max_size` powyżej limitu). Utwórz katalog danych **poza publicznym document root** z prawami zapisu dla PHP, np. `/home/twojekonto/cad-edu-private`. Nie umieszczaj go w `public_html`. Nie udostępniaj go przez alias serwera. Zalecane uprawnienia 0700, odpowiedni właściciel procesu PHP.
+3. W konfiguracji hostingu / PHP-FPM / Apache ustaw zmienne środowiskowe `CAD_EDU_DATA_DIR` (pełna ścieżka do prywatnego katalogu) i `CAD_EDU_SETUP_KEY` (wygenerowany losowy sekret min. 24 znaki, np. `openssl rand -hex 32`). Nie umieszczaj sekretu w publicznym pliku. PHP musi widzieć te zmienne przez `getenv`. Za reverse proxy skonfiguruj poprawnie `HTTPS` w PHP; aplikacja nie ufa automatycznie nagłówkom klienta.
+4. Otwórz `https://cad.komputerowka.pl/edu.php`. Wprowadź klucz instalacyjny, login, nazwę oraz własne hasło administratora (12–72 bajty). Baza i tabele utworzą się automatycznie. Po utworzeniu konta usuń zmienną `CAD_EDU_SETUP_KEY`. Nie ma domyślnego hasła. Pierwsze konto administratora jest jedyne; kolejne konta administratora nie są tworzone przez UI.
+5. Zaloguj się jako administrator i utwórz nauczyciela. Nauczyciel tworzy klasę, przekazuje uczniom losowy kod i przydziela misje. Uczeń rejestruje się z kodem lub loguje na konto utworzone przez administratora i dołącza do klasy. Kod można zmienić; dotychczasowe członkostwa pozostają.
+
+### Lokalny test portalu (tylko na własnym komputerze)
+
+W katalogu głównym projektu (Linux/macOS, przy PHP z PDO SQLite):
+
+```sh
+mkdir -m 700 /tmp/cad-edu-private
+export CAD_EDU_SETUP_KEY=$(openssl rand -hex 32)
+printf '%s\n' "$CAD_EDU_SETUP_KEY"
+CAD_EDU_DEV=1 CAD_EDU_DATA_DIR=/tmp/cad-edu-private php -S 127.0.0.1:8080 -t web
+```
+
+Otwórz http://127.0.0.1:8080/edu.php. Tryb CAD_EDU_DEV pozwala na HTTP wyłącznie z loopback; **nie włączaj na hostingu produkcyjnym**. Node `npm run web` uruchamia tylko statyczny edytor, nie portal PHP.
+
+
+
+CAD CLOUD 2.3.0: patrz INSTRUKCJA-CLOUD.md. Aktualizuj wszystkie pliki, zachowaj bazę danych i wykonaj jej kopię. Portal cloud.php korzysta z istniejących kont.
+
+2.3.0: Desktop Update Center. Instrukcja konfiguracji w INSTRUKCJA-UPDATE.md. Panel: updates-admin.php; publiczny podpisany feed: update-feed.php. Zachowaj katalog releases/ i ustaw CAD_UPDATE_PUBLIC_KEY na publiczny klucz wydawcy. Nie przesyłaj klucza prywatnego.
+
+2.4.0: egzaminy i certyfikaty. Instrukcja INSTRUKCJA-EXAM.md; nowe tabele tworzą się automatycznie. Egzaminy: exams.php, weryfikacja: certificate.php.
+
+2.5.0: International Language Center. Wgraj wszystkie pliki locale*.js, locale*.php oraz sw.js. Brak nowej migracji bazy. Przed przełączeniem języka zapisz pracę. W portalu wybierz język oddzielnie, jeśli korzystasz z Electron. Szczegóły: INSTRUKCJA-LANGUAGE.md.
+
+2.6.0: zespoły CAD — teams.php; szczegóły w INSTRUKCJA-TEAM.md. Migracja dziewięciu tabel team_* automatyczna.

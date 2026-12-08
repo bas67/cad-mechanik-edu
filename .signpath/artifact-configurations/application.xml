@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "application" – step 1:
+     the unsigned dist/win-unpacked folder uploaded by GitHub Actions (ZIP).
+     Signs only the application executable; Electron/Chromium DLLs are upstream files and stay unsigned. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="CAD Mechanik EDU.exe" product-name="CAD Mechanik EDU" product-version="${version}.0">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

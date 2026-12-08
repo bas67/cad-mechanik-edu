@@ -1,0 +1,34 @@
+# CAD Mechanik EDU 2.7.1 – Apache (hosting współdzielony)
+# Przekazanie nagłówka Authorization do PHP (CAD Cloud Sync, token API).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+Options -Indexes
+DirectoryIndex index.html
+
+# Pliki techniczne nie są potrzebne w przeglądarce.
+<FilesMatch "\.(sql|sqlite|db|bak|log|pem|key)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType text/javascript .js
+  AddType image/svg+xml .svg
+</IfModule>
+
+# Service worker i strona startowa zawsze świeże, żeby PWA widziała nowe wersje.
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

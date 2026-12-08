@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+function cadLang(): string { $v=$_COOKIE['cad_lang']??'pl';return is_string($v)&&in_array($v,['pl','en','de'],true)?$v:'pl'; }
+function cadLabel(string $v): string {$m=['admin'=>['Administrator','Administrator','Administrator'],'teacher'=>['Nauczyciel','Teacher','Lehrkraft'],'student'=>['Uczeń','Student','Schüler/in'],'editor'=>['Projektant','Designer','Konstrukteur/in'],'reviewer'=>['Recenzent','Reviewer','Prüfer/in'],'running'=>['w trakcie','in progress','läuft'],'submitted'=>['oddany','submitted','abgegeben'],'expired'=>['czas minął','expired','abgelaufen'],'closed'=>['zamknięty','closed','geschlossen']];if(!isset($m[$v]))return $v;$i=['pl'=>0,'en'=>1,'de'=>2][cadLang()]??0;return $m[$v][$i];}
+function cadL(string $s): string {static $dict=null;$l=cadLang();if($l==='pl')return $s;$dict??=require __DIR__.'/locale-server-data.php';return $dict[$s][$l]??$s;}
+function cadLanguagePicker(): string { $s='<div class="locale-bar no-print"><label for="portalLanguage">🌐 <select id="portalLanguage" aria-label="Language">';foreach(['pl'=>'Polski','en'=>'English','de'=>'Deutsch'] as $v=>$label)$s.='<option value="'.$v.'"'.(cadLang()===$v?' selected':'').'>'.$label.'</option>';return $s.'</select></label></div>';}

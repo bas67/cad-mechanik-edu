@@ -1,0 +1,68 @@
+.certificate {
+  background: #fff;
+  color: #152e43;
+  border: 5px double #b0924c;
+  text-align: center;
+  padding: 35px 20px;
+  margin-top: 24px;
+  overflow-wrap: anywhere
+}
+
+.certificate img {
+  width: 72px;
+  height: 72px
+}
+
+.certificate h1 {
+  font-size: 38px;
+  color: #152e43
+}
+
+.certificate h2 {
+  font-size: 30px;
+  color: #152e43
+}
+
+.cert-brand {
+  letter-spacing: 2px;
+  color: #75602e;
+  font-weight: bold
+}
+
+.cert-exam {
+  font-size: 22px
+}
+
+.cert-note {
+  font-size: 13px;
+  margin-top: 35px;
+  color: #4a5660
+}
+
+@page {
+  size: A4 landscape;
+  margin: 15mm
+}
+
+@media print {
+
+  body,
+  main {
+    background: white !important;
+    color: #152e43 !important;
+    margin: 0;
+    padding: 0;
+    max-width: none
+  }
+
+  .no-print {
+    display: none !important
+  }
+
+  .certificate {
+    margin: 0;
+    break-inside: avoid;
+    min-height: 160mm;
+    print-color-adjust: exact
+  }
+}

@@ -1,0 +1,218 @@
+# CAD Mechanik EDU – build, test, SignPath code signing and release.
+#
+# Every push / pull request: tests + unsigned Windows and Linux builds (artifacts for testing).
+# Tag v<version> (e.g. v2.7.1): additionally signs with SignPath (two manual approvals)
+# and creates a DRAFT GitHub release that the maintainer publishes.
+#
+# SignPath configuration (repository settings):
+#   Variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG (cad-mechanik-edu),
+#              SIGNPATH_POLICY_SLUG (release-signing)
+#   Secret:    SIGNPATH_API_TOKEN
+# Without these variables the workflow still builds and releases unsigned binaries.
+
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
+  ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version
+        id: ver
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$v" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match package.json version $v"; exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, openssl
+          coverage: none
+      - name: PHP tests
+        run: |
+          php -v
+          for f in tests/*.test.php; do echo "$f"; php "$f"; done
+      - name: PHP syntax
+        run: for f in web/*.php tests/*.php; do php -l "$f" > /dev/null; done
+
+  linux:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --linux AppImage deb --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+
+  windows:
+    needs: test
+    runs-on: windows-2022
+    timeout-minutes: 240
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build application folder
+        run: npx electron-builder --win dir --x64
+
+      - name: Upload unsigned application
+        id: upload-app
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-app-unsigned
+          path: dist/win-unpacked
+          if-no-files-found: error
+
+      - name: Sign application (SignPath, manual approval)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: application
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: dist/win-signed
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          $m = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $m) { $m = @("${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\makensis.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+          if (-not $m) { choco install nsis -y --no-progress; $m = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          & $m /VERSION
+          "MAKENSIS=$m" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build installers
+        shell: pwsh
+        run: |
+          $src = if ($env:SIGN -eq 'true') { (Resolve-Path dist/win-signed).Path } else { (Resolve-Path dist/win-unpacked).Path }
+          if (-not (Test-Path (Join-Path $src 'CAD Mechanik EDU.exe'))) { throw "Missing application in $src" }
+          $out = (New-Item -ItemType Directory -Force dist/installers).FullName
+          Push-Location installer
+          & $env:MAKENSIS /V2 "/DVERSION=$env:VERSION" "/DSRC=$src" "/DOUT=$out\CAD-Mechanik-EDU-$env:VERSION-Setup-x64.exe" cad-mechanik-edu.nsi
+          if ($LASTEXITCODE) { throw 'makensis failed' }
+          & $env:MAKENSIS /V2 /DALLUSERS "/DVERSION=$env:VERSION" "/DSRC=$src" "/DOUT=$out\CAD-Mechanik-EDU-$env:VERSION-Setup-AllUsers-x64.exe" cad-mechanik-edu.nsi
+          if ($LASTEXITCODE) { throw 'makensis failed' }
+          Pop-Location
+          Get-ChildItem $out
+
+      - name: Upload unsigned installers
+        id: upload-installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers-unsigned
+          path: dist/installers/*.exe
+          if-no-files-found: error
+
+      - name: Sign installers (SignPath, manual approval)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.upload-installers.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: dist/installers-signed
+
+      - name: Verify signatures
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/installers-signed/*.exe | ForEach-Object {
+            $s = Get-AuthenticodeSignature $_.FullName
+            "{0}: {1} {2}" -f $_.Name, $s.Status, $s.SignerCertificate.Subject
+            if ($s.Status -ne 'Valid') { throw "Invalid signature: $($_.Name)" }
+          }
+
+      - name: Upload Windows release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: ${{ env.SIGN == 'true' && 'dist/installers-signed/*.exe' || 'dist/installers/*.exe' }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: '{windows,linux}'
+          merge-multiple: true
+      - name: Lab deployment scripts and checksums
+        run: |
+          cd installer/pracownia && zip -j "../../release/CAD-Mechanik-EDU-${{ needs.test.outputs.version }}-Pracownia-skrypty.zip" *
+          cd ../../release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes from CHANGELOG
+        run: |
+          v='${{ needs.test.outputs.version }}'
+          awk -v v="$v" 'index($0,"## "v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          printf '\n---\nCode signing policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) – free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).\n' >> notes.md
+          cat notes.md
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/* --draft --verify-tag \
+            --title "CAD Mechanik EDU ${{ needs.test.outputs.version }}" --notes-file notes.md

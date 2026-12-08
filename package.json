@@ -1,0 +1,120 @@
+{
+  "name": "cad-mechanik-edu",
+  "productName": "CAD Mechanik EDU",
+  "version": "2.7.1",
+  "description": "Edukacyjny CAD 2D/3D dla technikum samochodowego i mechanicznego",
+  "license": "AGPL-3.0-or-later",
+  "author": {
+    "name": "Arnold Basiński",
+    "url": "https://komputerowka.pl"
+  },
+  "homepage": "https://github.com/bas67/cad-mechanik-edu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bas67/cad-mechanik-edu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bas67/cad-mechanik-edu/issues"
+  },
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "web": "node tests/web-server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:linux": "electron-builder --linux AppImage deb --x64",
+    "dist:mac": "electron-builder --mac dmg",
+    "release:keygen": "node tools/release.cjs keygen",
+    "release:sign": "node tools/release.cjs sign",
+    "release:win": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/wydanie-windows.ps1",
+    "release:linux": "bash tools/wydanie-linux.sh",
+    "build:win-dir": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "pl.komputerowka.cadmechanikedu",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "web/**/*",
+      "desktop/**/*",
+      "package.json",
+      "!web/*.php",
+      "!web/*.sql",
+      "!web/releases/**/*",
+      "!desktop/*private*",
+      "!desktop/*.key"
+    ],
+    "win": {
+      "icon": "desktop/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "CAD-Mechanik-EDU-${version}-Setup-${arch}.${ext}",
+      "shortcutName": "CAD Mechanik EDU",
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "icon": "desktop/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "executableName": "cad-mechanik-edu",
+      "synopsis": "Edukacyjny CAD 2D/3D",
+      "maintainer": "komputerowka.pl <noreply@komputerowka.pl>",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "CAD Mechanik EDU"
+        }
+      }
+    },
+    "mac": {
+      "icon": "desktop/icon.png",
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education"
+    },
+    "productName": "CAD Mechanik EDU",
+    "publish": null,
+    "artifactName": "CAD-Mechanik-EDU-${version}-${os}-${arch}.${ext}",
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "portable": {
+      "artifactName": "CAD-Mechanik-EDU-${version}-Portable-${arch}.${ext}"
+    },
+    "copyright": "Copyright © 2026 Arnold Basiński · AGPL-3.0-or-later",
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ]
+  }
+}
