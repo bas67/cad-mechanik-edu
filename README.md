@@ -11,7 +11,7 @@ License: [AGPL-3.0-or-later](LICENSE) · [Code signing policy](CODE_SIGNING_POLI
 
 - 2D drafting: lines, polylines, rectangles, circles, arcs, polygons, precise coordinates (`@dx,dy`, `@L<angle`),
   object snaps, layers, command console with 100+ commands (LINE, RECT, OFFSET, TRIM, FILLET, ARRAY …).
-- Technical drawing: dimensions, tolerances and fits (ISO 286), sections, hatching, orthographic views,
+- Technical drawing: dimensions, tolerances and fit designations (e.g. H7), sections, hatching, orthographic views,
   title block / sheet printing, SVG and DXF export, DXF import.
 - Parts library (bolts, nuts, shafts, bearings, gears, flanges, pistons, brake discs …), 3D modelling
   (extrude, revolve, primitives), 12 V automotive circuit lab.

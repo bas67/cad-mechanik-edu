@@ -8,7 +8,8 @@ by the user or the person installing or operating it.**
 - No telemetry, analytics, advertising, crash reporting or automatic background connections.
 - Projects and settings are stored only on the computer (`%APPDATA%\CAD Mechanik EDU`, `~/.config/CAD Mechanik EDU`).
 - **Update centre** – connects to `https://cad.komputerowka.pl/update-feed.php` only when the user clicks
-  *Check for updates*. Sent: application version, platform (e.g. `win32-x64`) and channel (`stable`/`beta`),
+  *Check for updates*, or at program start if the user has enabled the option *Check at program start*
+  (off by default). Sent: application version, platform (e.g. `win32-x64`) and channel (`stable`/`beta`),
   plus the usual technical data of any HTTPS request (IP address). Downloaded installers are verified with
   SHA-256 and an RSA publisher signature before they can be opened.
 - **CAD Cloud Sync** – active only after the user pastes their own access token. While connected, the user's
@@ -33,5 +34,5 @@ services are not used by the application; all pages are loaded from local files.
 
 **Program nie przesyła żadnych informacji do innych systemów sieciowych bez wyraźnego polecenia użytkownika.**
 Brak telemetrii i automatycznych połączeń. Połączenie z serwerem następuje wyłącznie po kliknięciu
-„Sprawdź aktualizacje”, po podłączeniu konta CAD Cloud własnym tokenem albo przy korzystaniu z portalu szkolnego,
+„Sprawdź aktualizacje” (lub przy starcie, jeśli użytkownik sam włączy tę opcję – domyślnie wyłączona), po podłączeniu konta CAD Cloud własnym tokenem albo przy korzystaniu z portalu szkolnego,
 którego administratorem danych jest szkoła lub nauczyciel prowadzący serwer.
