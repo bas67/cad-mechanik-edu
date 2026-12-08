@@ -1,4 +1,4 @@
-# CAD Mechanik EDU 2.11.0 – wdrożenie w szkole (krok po kroku)
+# CAD Mechanik EDU 2.12.0 – wdrożenie w szkole (krok po kroku)
 
 Kolejność: **serwer → klucz wydawcy → (podpis cyfrowy) → wydanie → pracownia**.
 Czas: ok. 1–2 godziny za pierwszym razem, potem każde wydanie to jedno polecenie.
@@ -111,10 +111,10 @@ Projekty i ustawienia każdego ucznia zostają w jego profilu (`%APPDATA%\CAD Me
 | Ręcznie na jednym komputerze | uruchom `…-Setup-AllUsers-x64.exe` |
 | Cicho | `…-Setup-AllUsers-x64.exe /S` (bez ikony na pulpicie: `/S /NODESKTOP`, inny katalog: `/S /D=C:\Programy\CAD`) |
 | Udział sieciowy / skrypt startowy GPO | połóż instalator obok `instaluj-pracownia.cmd` i uruchom skrypt jako administrator (lub jako skrypt startowy komputera). Pomija komputery, które mają już tę wersję; log w `C:\ProgramData\CAD-Mechanik-EDU-instalacja.log` |
-| Zdalnie, wiele komputerów (WinRM) | `.\instaluj-zdalnie.ps1 -PlikListy komputery.txt -Instalator .\CAD-Mechanik-EDU-2.11.0-Setup-AllUsers-x64.exe` – raport CSV |
+| Zdalnie, wiele komputerów (WinRM) | `.\instaluj-zdalnie.ps1 -PlikListy komputery.txt -Instalator .\CAD-Mechanik-EDU-2.12.0-Setup-AllUsers-x64.exe` – raport CSV |
 | Deinstalacja | `odinstaluj-pracownia.cmd` lub `"…\Odinstaluj CAD Mechanik EDU.exe" /S` |
 
 Komputery z zamrażaniem dysku (Deep Freeze, Reborn): instaluj w trybie „odmrożonym”,
 a projekty uczniów zapisuj na dysku sieciowym lub w CAD Cloud.
 
-Linux w pracowni: `sudo apt install ./CAD-Mechanik-EDU-2.11.0-linux-amd64.deb` (dla wszystkich kont).
+Linux w pracowni: `sudo apt install ./CAD-Mechanik-EDU-2.12.0-linux-amd64.deb` (dla wszystkich kont).

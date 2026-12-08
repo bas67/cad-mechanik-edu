@@ -2,15 +2,15 @@
  CAD Mechanik EDU - instalacja zdalna na liscie komputerow pracowni.
  Wymaga: WinRM wlaczony na komputerach (Enable-PSRemoting), konto administratora, dostep do udzialu C$.
  Przyklady:
-   .\instaluj-zdalnie.ps1 -Komputery PC01,PC02,PC03 -Instalator .\CAD-Mechanik-EDU-2.11.0-Setup-AllUsers-x64.exe
-   .\instaluj-zdalnie.ps1 -PlikListy .\komputery.txt -Instalator .\CAD-Mechanik-EDU-2.11.0-Setup-AllUsers-x64.exe -BezPulpitu
+   .\instaluj-zdalnie.ps1 -Komputery PC01,PC02,PC03 -Instalator .\CAD-Mechanik-EDU-2.12.0-Setup-AllUsers-x64.exe
+   .\instaluj-zdalnie.ps1 -PlikListy .\komputery.txt -Instalator .\CAD-Mechanik-EDU-2.12.0-Setup-AllUsers-x64.exe -BezPulpitu
  komputery.txt: jedna nazwa komputera w linii, linie z # sa pomijane.
 #>
 param(
   [string[]]$Komputery,
   [string]$PlikListy,
   [Parameter(Mandatory)][string]$Instalator,
-  [string]$Wersja = '2.11.0',
+  [string]$Wersja = '2.12.0',
   [switch]$BezPulpitu,
   [pscredential]$Poswiadczenia = (Get-Credential -Message 'Konto administratora pracowni')
 )

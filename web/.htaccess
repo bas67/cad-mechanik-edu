@@ -1,4 +1,4 @@
-# CAD Mechanik EDU 2.11.0 – Apache (hosting współdzielony)
+# CAD Mechanik EDU 2.12.0 – Apache (hosting współdzielony)
 # Przekazanie nagłówka Authorization do PHP (CAD Cloud Sync, token API).
 <IfModule mod_rewrite.c>
   RewriteEngine On

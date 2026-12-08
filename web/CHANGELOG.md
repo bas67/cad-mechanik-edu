@@ -1,5 +1,12 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.12.0 — Pole i obwód, wymiarowanie łańcuchowe i od bazy, blokowanie warstw, prace w ZIP
+- Pole i obwód: narzędzie „⬚ Pole i obwód” i polecenie AREA X,Y. Po kliknięciu wewnątrz zamkniętego konturu program podaje pole bez otworów, obwód konturu, liczbę i obwód otworów oraz środek ciężkości. Łuki i okręgi są liczone dokładnie (bez przybliżania wielokątem). Mierzony obszar jest podświetlony, a środek ciężkości zaznaczony.
+- Wymiarowanie łańcuchowe i od bazy: DIMCONT (DCO) i DIMBASE (DBA) oraz narzędzia „⇥ Wymiar łańcuchowy” i „⇤ Wymiar od bazy” z podglądem przy kursorze. Łańcuch zaczyna się w drugim punkcie poprzedniego wymiaru. Baza to pierwszy punkt poprzedniego wymiaru, a kolejne linie wymiarowe układają się piętrowo. Wymiarem wyjściowym jest ostatni wymiar liniowy albo zaznaczony.
+- Blokowanie warstw: kłódka przy warstwie oraz polecenia LAYLOCK i LAYUNLOCK. Obiekty zablokowanej warstwy są widoczne i przyciągają kursor, ale nie da się ich zaznaczyć, przesunąć ani usunąć, a na zablokowanej warstwie nie można rysować. Przydaje się do „podkładu” od nauczyciela. W pliku projektu pojawia się opcjonalne pole locked warstwy; wersja formatu się nie zmienia.
+- Portal: przy zadaniu nauczyciel ma link „Pobierz wszystkie prace (ZIP)”. Archiwum zawiera projekty uczniów (prace/*.json), podglądy SVG (podglad/*.svg) i lista.csv z datami oddania, wynikami i ocenami. ZIP powstaje bez rozszerzenia ZipArchive, więc działa także na hostingach, które go nie mają.
+- Pomoc F1, podręczniki i tłumaczenia (PL/EN/DE) uzupełnione; poprawione tytuły EN/DE tematu „Zaznaczanie, widok i skróty”. Nowe testy: tests/zip.test.php oraz testy pola, wymiarowania łańcuchowego i blokowania warstw.
+
 ## 2.11.0 — Kreskowanie kliknięciem, wymiary skojarzone, podgląd prac w portalu
 - Kreskowanie obszaru kliknięciem: narzędzie „▨ Kreskuj obszar” i polecenie HATCHPICK X,Y [odstęp kąt] – wystarczy kliknąć wewnątrz zamkniętego konturu. Kontur może być prostokątem, okręgiem albo dowolnym połączeniem linii i łuków (np. polilinia, rowek); wewnętrzne kontury (otwory) są automatycznie pomijane jako wyspy. Odstęp i kąt kreskowania ustawia się w USTAWIENIACH.
 - Wymiary skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) zapamiętuje je i podąża za obiektem przy przesuwaniu, obracaniu, edycji uchwytami i zmianie promienia (wymiary liniowe, równoległe, R, Ø, kątowe, otwory i gwinty). Usunięcie obiektu zostawia wymiar, ale bez skojarzenia. We WŁAŚCIWOŚCIACH wymiar pokazuje „🔗 skojarzony z #ID”.

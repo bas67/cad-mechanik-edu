@@ -1,4 +1,4 @@
-/* CAD Mechanik EDU 2.11.0 — interface shell: menus, panels, collapsible tool groups, toasts.
+/* CAD Mechanik EDU 2.12.0 — interface shell: menus, panels, collapsible tool groups, toasts.
    Presentation only: every action is delegated to the existing buttons handled by app.js. */
 (function() {
   'use strict';
