@@ -291,6 +291,18 @@ Lekcja 45 min: 5 min wprowadzenia, 10 min demonstracji, 25 min pracy ucznia, 5 m
 
 `DIMANGLE 0,0 40,0 30,30 20`
 
+### DIMCONT — Wymiarowanie łańcuchowe
+
+`DIMCONT X,Y [X,Y …]`
+
+`DIMCONT 50,0 90,0`
+
+### DIMBASE — Wymiarowanie od bazy
+
+`DIMBASE X,Y [X,Y …]`
+
+`DIMBASE 50,0 90,0`
+
 ### DIMHOLE — Oznaczenie otworów
 
 `DIMHOLE ID A N [L]`
@@ -405,6 +417,12 @@ Lekcja 45 min: 5 min wprowadzenia, 10 min demonstracji, 25 min pracy ucznia, 5 m
 
 `DIST 0,0 30,40`
 
+### AREA — Pole, obwód i środek ciężkości
+
+`AREA X,Y`
+
+`AREA 50,30`
+
 ### POINT — Punkt
 
 `POINT X,Y`
@@ -416,6 +434,18 @@ Lekcja 45 min: 5 min wprowadzenia, 10 min demonstracji, 25 min pracy ucznia, 5 m
 `SELECT ID [ID …] | SELECT ALL | SELECT NONE`
 
 `SELECT 1 2`
+
+### LAYLOCK — Zablokuj warstwę
+
+`LAYLOCK NAME`
+
+`LAYLOCK Kontur`
+
+### LAYUNLOCK — Odblokuj warstwę
+
+`LAYUNLOCK NAME`
+
+`LAYUNLOCK Kontur`
 
 ### DELETE — Usuń
 

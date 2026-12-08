@@ -1059,3 +1059,100 @@ test('2.11 associative dimensions follow edited geometry', () => {
   bad.entities = bad.entities.map(e => e.type === 'tdim' ? { ...e, assoc: { z: { id: 1, i: 0, kind: 'END' } } } : e);
   assert.throws(() => b.run(`validate(${JSON.stringify(bad)})`));
 });
+
+test('2.12 AREA: exact area, perimeter, holes and centroid', () => {
+  let a = setup();
+  a.cmd('RECT 0,0 100,60');
+  a.cmd('CIRCLE 30,30 10');
+  let r = JSON.parse(a.run('JSON.stringify(areaAt212(pt(80, 50)))'));
+  assert.ok(Math.abs(r.area - (6000 - Math.PI * 100)) < 1e-6, 'area ' + r.area);
+  assert.ok(Math.abs(r.perimeter - 320) < 1e-9);
+  assert.equal(r.holes, 1);
+  assert.ok(Math.abs(r.holesPerimeter - 20 * Math.PI) < 1e-6);
+  let cx = (6000 * 50 - Math.PI * 100 * 30) / (6000 - Math.PI * 100);
+  assert.ok(Math.abs(r.centroid.x - cx) < 1e-6 && Math.abs(r.centroid.y - 30) < 1e-6);
+  // click inside the hole measures the hole itself
+  r = JSON.parse(a.run('JSON.stringify(areaAt212(pt(30, 30)))'));
+  assert.ok(Math.abs(r.area - Math.PI * 100) < 1e-6 && r.holes === 0);
+  // slot from lines and arcs (one arc traversed in reverse)
+  let b = setup();
+  b.cmd('LINE 25,20 75,20');
+  b.cmd('LINE 75,45 25,45');
+  b.cmd('ARC 75,32.5 12.5 270 90');
+  b.cmd('ARC 25,32.5 12.5 90 270');
+  r = JSON.parse(b.run('JSON.stringify(areaAt212(pt(50, 30)))'));
+  assert.ok(Math.abs(r.area - (1250 + Math.PI * 12.5 ** 2)) < 1e-6, 'slot area ' + r.area);
+  assert.ok(Math.abs(r.perimeter - (100 + 25 * Math.PI)) < 1e-6);
+  assert.ok(Math.abs(r.centroid.x - 50) < 1e-6 && Math.abs(r.centroid.y - 32.5) < 1e-6);
+  b.run('var logged212 = []; var log0212 = log; log = s => { logged212.push(s); log0212(s); }');
+  assert.equal(b.cmd('AREA 50,30'), true);
+  assert.match(b.run('logged212.join("\\n")'), /Pole: 1740\.87 mm² · obwód: 178\.54 mm/);
+  assert.equal(b.cmd('AREA 200,200'), false);
+  // nested: island inside island is not subtracted twice
+  let c = setup();
+  c.cmd('RECT 0,0 100,100');
+  c.cmd('RECT 20,20 80,80');
+  c.cmd('RECT 40,40 60,60');
+  r = JSON.parse(c.run('JSON.stringify(areaAt212(pt(10, 10)))'));
+  assert.ok(Math.abs(r.area - (10000 - 3600)) < 1e-9 && r.holes === 1);
+});
+
+test('2.12 DIMCONT and DIMBASE chain and baseline dimensions', () => {
+  let a = setup();
+  assert.equal(a.cmd('DIMCONT 10,0'), false, 'needs a previous linear dimension');
+  a.cmd('DIMH 0,0 20,0 0,-10');
+  assert.equal(a.cmd('DIMCONT 50,0 90,0'), true);
+  let t = a.data().entities.filter(e => e.type === 'tdim');
+  assert.equal(t.length, 3);
+  assert.equal(JSON.stringify(t.map(e => [e.a.x, e.b.x, e.c.y, e.mode])), JSON.stringify([[0, 20, -10, 'horizontal'], [20, 50, -10, 'horizontal'], [50, 90, -10, 'horizontal']]));
+  // baseline from the first dimension (selected) stacks away from the geometry
+  a.run(`selected = new Set([${t[0].id}])`);
+  assert.equal(a.cmd('DBA 50,0 90,0'), true);
+  t = a.data().entities.filter(e => e.type === 'tdim').slice(3);
+  assert.equal(JSON.stringify(t.map(e => [e.a.x, e.b.x])), JSON.stringify([[0, 50], [0, 90]]));
+  assert.ok(t[0].c.y < -10 - 6 && t[1].c.y < t[0].c.y - 6, 'stacked below');
+  // vertical chain
+  let b = setup();
+  b.cmd('DIMV 0,0 0,30 15,0');
+  b.cmd('DCO 0,45');
+  let v = b.data().entities.filter(e => e.type === 'tdim')[1];
+  assert.equal(JSON.stringify([v.a, v.b, v.c.x, v.mode]), JSON.stringify([{ x: 0, y: 30 }, { x: 0, y: 45 }, 15, 'vertical']));
+  // preview while hovering with the tool
+  b.run(`setTool('dimbase'); hover = pt(0, 80);`);
+  let p = JSON.parse(b.run('JSON.stringify(preview())'));
+  assert.equal(p.type, 'tdim');
+  assert.equal(p.a.y, 30, 'base = first point of the last dimension');
+  assert.equal(p.b.y, 80);
+});
+
+test('2.12 locked layers: visible, snappable, not selectable or editable', () => {
+  let a = setup();
+  a.cmd('RECT 0,0 100,60');
+  a.cmd('LINE 0,80 100,80');
+  let l0 = a.data().layers.find(l => l.id === a.data().entities[0].layer);
+  assert.equal(a.cmd('LAYLOCK ' + l0.name), true);
+  assert.equal(a.data().layers.find(l => l.id === l0.id).locked, true);
+  a.cmd('SELECT ALL');
+  assert.equal(a.run('selected.size'), 0, 'select all skips locked');
+  assert.equal(a.cmd('SELECT 1'), false, 'explicit select refused');
+  a.run('pick(pt(50, 0), false)');
+  assert.equal(a.run('selected.size'), 0, 'click skips locked');
+  assert.equal(a.cmd('LINE 0,0 10,10'), false, 'cannot draw on locked active layer');
+  // direct edit attempt is refused by commit guard
+  assert.throws(() => a.run('commit({...doc, entities: doc.entities.filter(e => e.id !== 1)}, [])'));
+  assert.equal(a.data().entities.length, 2);
+  // snap still finds locked geometry
+  assert.ok(a.run('G.anchors(doc.entities[0]).length') > 0);
+  // invalid layer lock value rejected, valid one accepted by validate
+  let d = a.data();
+  assert.doesNotThrow(() => a.run(`validate(${JSON.stringify(d)})`));
+  d.layers[0].locked = 'yes';
+  assert.throws(() => a.run(`validate(${JSON.stringify(d)})`));
+  // unlock and edit again
+  assert.equal(a.cmd('LAYUNLOCK ' + l0.id), true);
+  assert.equal(a.data().layers.find(l => l.id === l0.id).locked, undefined);
+  a.cmd('SELECT 1');
+  a.cmd('DELETE');
+  assert.equal(a.data().entities.length, 1);
+  assert.equal(a.cmd('LAYLOCK nie-ma-takiej'), false);
+});

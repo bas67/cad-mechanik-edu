@@ -3139,10 +3139,10 @@ globalThis.CadLocaleHelp = [{
   ]
 }, {
   "en": ["Dimensioning",
-    "Use DIMH, DIMV and DIMALIGNED with two measured points and dimension line position. DIMR and DIMD use an existing circle/arc ID. DIMANGLE measures the smaller angle. DIMTOL sets deviations, DIMFIT sets a notation, DIMSTYLE sets text and arrows. These dimensions are not associative. Tolerance tables and production standards must be checked separately."
+    "Use DIMH, DIMV and DIMALIGNED with two measured points and dimension line position. DIMR and DIMD use an existing circle/arc ID. DIMANGLE measures the smaller angle. DIMTOL sets deviations, DIMFIT sets a notation, DIMSTYLE sets text and arrows. Dimensions placed on object points follow the object (associative); DIMCONT and DIMBASE add chain and baseline dimensions. Tolerance tables and production standards must be checked separately."
   ],
   "de": ["Bemaßung",
-    "DIMH, DIMV und DIMALIGNED verwenden zwei Messpunkte und Maßlinienposition. DIMR und DIMD nutzen Kreis-/Bogen-ID. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abweichungen, DIMFIT eine Angabe, DIMSTYLE Text und Pfeile. Maße sind nicht assoziativ. Toleranztabellen und Fertigungsnormen separat prüfen."
+    "DIMH, DIMV und DIMALIGNED verwenden zwei Messpunkte und Maßlinienposition. DIMR und DIMD nutzen Kreis-/Bogen-ID. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abweichungen, DIMFIT eine Angabe, DIMSTYLE Text und Pfeile. An Objektpunkten gesetzte Maße folgen dem Objekt (assoziativ); DIMCONT und DIMBASE ergänzen Ketten- und Bezugsmaße. Toleranztabellen und Fertigungsnormen separat prüfen."
   ]
 }, {
   "en": ["Technical drawings and parts",
@@ -3747,4 +3747,44 @@ Object.assign(globalThis.CadLocaleData, {
   "Kreskowanie: kąt (°)": { "en": "Hatch: angle (°)", "de": "Schraffur: Winkel (°)" },
   "HATCHPICK X,Y [odstęp kąt]": { "en": "HATCHPICK X,Y [spacing angle]", "de": "HATCHPICK X,Y [Abstand Winkel]" },
   "🔗 skojarzony z": { "en": "🔗 associated with", "de": "🔗 verknüpft mit" }
+});
+Object.assign(globalThis.CadLocaleData, {
+  "⬚ Pole i obwód": { "en": "⬚ Area and perimeter", "de": "⬚ Fläche und Umfang" },
+  "Kliknij wewnątrz zamkniętego konturu – program poda pole (bez otworów), obwód i środek ciężkości.": {
+    "en": "Click inside a closed outline – the program shows its area (holes excluded), perimeter and centroid.",
+    "de": "Klicken Sie in eine geschlossene Kontur – das Programm zeigt Fläche (ohne Löcher), Umfang und Schwerpunkt."
+  },
+  "Pole": { "en": "Area", "de": "Fläche" },
+  "obwód": { "en": "perimeter", "de": "Umfang" },
+  "otwory": { "en": "holes", "de": "Löcher" },
+  "obwód otworów": { "en": "hole perimeter", "de": "Umfang der Löcher" },
+  "środek ciężkości": { "en": "centroid", "de": "Schwerpunkt" },
+  "⇥ Wymiar łańcuchowy": { "en": "⇥ Chain dimension", "de": "⇥ Kettenmaß" },
+  "⇤ Wymiar od bazy": { "en": "⇤ Baseline dimension", "de": "⇤ Bezugsmaß" },
+  "Wskazuj kolejne punkty – każdy wymiar zaczyna się tam, gdzie skończył się poprzedni. Esc kończy.": {
+    "en": "Pick successive points – each dimension starts where the previous one ended. Esc finishes.",
+    "de": "Weitere Punkte wählen – jedes Maß beginnt dort, wo das vorige endete. Esc beendet."
+  },
+  "Wskazuj kolejne punkty – każdy wymiar mierzony jest od tej samej bazy, linie wymiarowe układają się piętrowo. Esc kończy.": {
+    "en": "Pick successive points – every dimension is measured from the same base, dimension lines are stacked. Esc finishes.",
+    "de": "Weitere Punkte wählen – jedes Maß wird von derselben Bezugskante gemessen, Maßlinien werden gestaffelt. Esc beendet."
+  },
+  "Najpierw postaw wymiar liniowy (poziomy, pionowy lub równoległy) albo zaznacz jeden taki wymiar.": {
+    "en": "First place a linear dimension (horizontal, vertical or aligned) or select one.",
+    "de": "Setzen Sie zuerst ein lineares Maß (horizontal, vertikal oder parallel) oder wählen Sie eines aus."
+  },
+  "DIMCONT X,Y [X,Y …]": { "en": "DIMCONT X,Y [X,Y …]", "de": "DIMCONT X,Y [X,Y …]" },
+  "Zablokuj warstwę": { "en": "Lock layer", "de": "Layer sperren" },
+  "Odblokuj warstwę": { "en": "Unlock layer", "de": "Layer entsperren" },
+  "Zablokowano warstwę": { "en": "Layer locked:", "de": "Layer gesperrt:" },
+  "Odblokowano warstwę": { "en": "Layer unlocked:", "de": "Layer entsperrt:" },
+  "Aktywna warstwa jest zablokowana.": { "en": "The active layer is locked.", "de": "Der aktive Layer ist gesperrt." },
+  "Warstwa docelowa jest zablokowana.": { "en": "The target layer is locked.", "de": "Der Ziel-Layer ist gesperrt." },
+  "Nie ma takiej warstwy.": { "en": "No such layer.", "de": "Diesen Layer gibt es nicht." },
+  "Obiekt leży na zablokowanej warstwie. Odblokuj warstwę (kłódka w panelu WARSTWY).": {
+    "en": "The object is on a locked layer. Unlock the layer (padlock in the LAYERS panel).",
+    "de": "Das Objekt liegt auf einem gesperrten Layer. Entsperren Sie den Layer (Schloss im Bereich LAYER)."
+  },
+  "LAYLOCK nazwa_warstwy": { "en": "LAYLOCK layer_name", "de": "LAYLOCK Layername" },
+  "LAYUNLOCK nazwa_warstwy": { "en": "LAYUNLOCK layer_name", "de": "LAYUNLOCK Layername" }
 });

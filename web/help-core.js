@@ -11,6 +11,8 @@
     DR: 'DIMR',
     DD: 'DIMD',
     DAN: 'DIMANGLE',
+    DCO: 'DIMCONT',
+    DBA: 'DIMBASE',
     L: 'LINE',
     REC: 'RECT',
     R: 'RECT',

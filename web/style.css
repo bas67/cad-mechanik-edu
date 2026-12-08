@@ -291,6 +291,26 @@ footer {
   flex: none
 }
 
+.layer .lock {
+  flex: none;
+  padding: 2px 4px;
+  background: none;
+  border: 0;
+  font-size: 13px;
+  line-height: 1;
+  opacity: .45;
+  cursor: pointer
+}
+
+.layer .lock.on {
+  opacity: 1
+}
+
+.layer .lock:hover,
+.layer .lock:focus-visible {
+  opacity: 1
+}
+
 .layer input[type=color] {
   width: 21px;
   height: 21px

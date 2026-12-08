@@ -5,11 +5,11 @@ const test = require('node:test'),
 const D = require('../web/help-data.js'),
   C = require('../web/help-core.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-test('help has 29 unique topics and 61 unique command entries', () => {
+test('help has 29 unique topics and 66 unique command entries', () => {
   assert.equal(D.topics.length, 29);
   assert.equal(new Set(D.topics.map(t => t.id)).size, 29);
-  assert.equal(D.commands.length, 61);
-  assert.equal(new Set(D.commands.map(c => c.cmd)).size, 61);
+  assert.equal(D.commands.length, 66);
+  assert.equal(new Set(D.commands.map(c => c.cmd)).size, 66);
 });
 test('all topics and commands have three languages, valid links, and complete tutorials', () => {
   for (const t of D.topics) {
@@ -35,7 +35,7 @@ test('search is accent insensitive and ranks exact commands first', () => {
 test('search supports aliases, categories, multiple words and no results', () => {
   assert.equal(C.search(D, 'REC', 'pl')[0].id, 'RECT');
   assert.equal(C.search(D, '', 'en', 'tutorial').length, 4);
-  assert.equal(C.search(D, '', 'pl', 'commands').length, 61);
+  assert.equal(C.search(D, '', 'pl', 'commands').length, 66);
   assert.ok(C.search(D, 'modelowanie 3d', 'pl').some(x => x.id === 'model'));
   assert.equal(C.search(D, 'no-such-topic-x7', 'de').length, 0);
 });

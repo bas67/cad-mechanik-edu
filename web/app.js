@@ -66,6 +66,7 @@ let doc = base(),
   gripDrag28 = null,
   boxSel29 = null,
   overlay29 = null,
+  area212 = null,
   clip210 = null,
   width = 1,
   height = 1,
@@ -93,11 +94,14 @@ const tools = [
   ['dimaligned', '↔ Wymiar równoległy', 'J', 'Dwa punkty i położenie linii wymiarowej.'],
   ['dimhorizontal', '↔ Wymiar poziomy', '', 'Dwa punkty i położenie linii wymiarowej.'],
   ['dimvertical', '↕ Wymiar pionowy', '', 'Dwa punkty i położenie linii wymiarowej.'],
+  ['dimcont', '⇥ Wymiar łańcuchowy', '', 'Wskazuj kolejne punkty – każdy wymiar zaczyna się tam, gdzie skończył się poprzedni. Esc kończy.'],
+  ['dimbase', '⇤ Wymiar od bazy', '', 'Wskazuj kolejne punkty – każdy wymiar mierzony jest od tej samej bazy, linie wymiarowe układają się piętrowo. Esc kończy.'],
   ['text', 'T Tekst', 'T', 'Wskaż punkt wstawienia (lewy dół napisu) i wpisz treść. Dwuklik na tekście – edycja.'],
   ['move', '✥ Przesuń', 'W', 'Zaznacz obiekty, potem wskaż punkt bazowy i punkt docelowy.'],
   ['copy', '⧉ Kopiuj', 'K', 'Zaznacz obiekty, wskaż punkt bazowy i kolejne miejsca kopii; Esc kończy.'],
   ['rotate', '↻ Obróć', 'O', 'Zaznacz obiekty, wskaż środek obrotu, punkt odniesienia i nowy kierunek.'],
   ['mirror', '⇋ Lustro', '', 'Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).'],
+  ['area', '⬚ Pole i obwód', '', 'Kliknij wewnątrz zamkniętego konturu – program poda pole (bez otworów), obwód i środek ciężkości.'],
   ['hatchpick', '▨ Kreskuj obszar', '', 'Kliknij wewnątrz zamkniętego konturu. Odstęp i kąt kreskowania ustawisz w USTAWIENIACH.'],
   ['paste', '📋 Wklej', '', 'Wskaż miejsce wstawienia – kopia przyklei się lewym dolnym rogiem do kursora. Esc anuluje.']
 ];
@@ -149,6 +153,7 @@ function checkpoint() {
 }
 
 function changed() {
+  area212 = null;
   saveLocal();
   refresh();
 }
@@ -171,10 +176,13 @@ function redo() {
   log('Ponowiono.');
 }
 const layer = e => doc.layers.find(l => l.id === e.layer),
-  visible = e => layer(e)?.visible !== false;
+  visible = e => layer(e)?.visible !== false,
+  locked212 = e => layer(e)?.locked === true,
+  selectable = e => visible(e) && !locked212(e);
 
 function make(type, data) {
   if (!doc.layers.find(l => l.id === doc.active)?.visible) throw Error('Aktywna warstwa jest ukryta.');
+  if (doc.layers.find(l => l.id === doc.active)?.locked) throw Error('Aktywna warstwa jest zablokowana.');
   let next = clone(doc),
     e = {
       id: next.next++,
@@ -196,6 +204,7 @@ function remove() {
 }
 
 function setTool(t) {
+  if (t !== 'area') area212 = null;
   if (t === 'polygon') {
     askValue('Liczba boków (3–128)', String(polygonSides), v => {
       let n = Number(v);
@@ -805,6 +814,14 @@ function mirrorParts28(items, x, y) {
 }
 
 function preview() {
+  if (hover && (tool === 'dimcont' || tool === 'dimbase')) try {
+    return {
+      type: 'tdim',
+      ...chainData212(tool.slice(3), hover)
+    };
+  } catch {
+    return null;
+  }
   if (!hover || !points.length) return null;
   let a = points[0],
     b = hover;
@@ -907,6 +924,7 @@ function draw() {
     for (let e of clip210.entities)
       for (let g of mapped(e, q => addp(q, sub(hover, clip210.base)))) render(g, '#ffce73', true);
   if (overlay29 && !overlay29.hidden) drawOverlay29();
+  if (area212) drawArea212();
   if (editTools28.includes(tool) && points.length && hover) {
     ctx.save();
     ctx.strokeStyle = '#ffce73';
@@ -1025,7 +1043,7 @@ function hit(p, e) {
 function pick(p, shift) {
   let nearest = null,
     d = 9 / scale;
-  for (let e of doc.entities.filter(visible).reverse()) {
+  for (let e of doc.entities.filter(selectable).reverse()) {
     let v = hit(p, e);
     if (v < d) {
       nearest = e;
@@ -1307,7 +1325,7 @@ function ctxItems210() {
 }
 
 function selectAll210() {
-  selected = new Set(doc.entities.filter(visible).map(e => e.id));
+  selected = new Set(doc.entities.filter(selectable).map(e => e.id));
   refresh();
   log(tr25('Zaznaczono:') + ' ' + objectsText(selected.size));
 }
@@ -1394,12 +1412,30 @@ function loops211(entities) {
   let out = [],
     edges = [];
   for (let e of entities) {
-    if (e.type === 'rect') out.push(CadDrawing.ring(e));
-    else if (e.type === 'circle') out.push(arcPts211(e.c, e.r, 0, TAU, 96).slice(0, -1));
+    if (e.type === 'rect') {
+      let r = CadDrawing.ring(e);
+      out.push(Object.assign(r, {
+        segs: r.map((a, i) => ({
+          a,
+          b: r[(i + 1) % r.length]
+        }))
+      }));
+    } else if (e.type === 'circle') out.push(Object.assign(arcPts211(e.c, e.r, 0, TAU, 96).slice(0, -1), {
+      segs: [{
+        c: e.c,
+        r: e.r,
+        t0: 0,
+        sw: TAU
+      }]
+    }));
     else if (e.type === 'line' && dist(e.a, e.b) > 1e-9) edges.push({
       a: e.a,
       b: e.b,
-      pts: [e.a, e.b]
+      pts: [e.a, e.b],
+      seg: {
+        a: e.a,
+        b: e.b
+      }
     });
     else if (e.type === 'arc') {
       let sw = sweep(e.start, e.end),
@@ -1407,7 +1443,13 @@ function loops211(entities) {
       edges.push({
         a: pts[0],
         b: pts.at(-1),
-        pts
+        pts,
+        seg: {
+          c: e.c,
+          r: e.r,
+          t0: e.start,
+          sw
+        }
       });
     }
   }
@@ -1442,6 +1484,7 @@ function loops211(entities) {
       used = new Set([comp[0]]),
       cur = comp[0],
       at = edges[cur].b;
+    ring.segs = [edges[cur].seg];
     ring.push(...edges[cur].pts.slice(0, -1));
     while (used.size < comp.length) {
       let k = key(at),
@@ -1452,6 +1495,14 @@ function loops211(entities) {
         fwd = key(ed.a) === k,
         pts = fwd ? ed.pts : [...ed.pts].reverse();
       ring.push(...pts.slice(0, -1));
+      ring.segs.push(fwd ? ed.seg : ed.seg.c ? {
+        ...ed.seg,
+        t0: ed.seg.t0 + ed.seg.sw,
+        sw: -ed.seg.sw
+      } : {
+        a: ed.seg.b,
+        b: ed.seg.a
+      });
       at = fwd ? ed.b : ed.a;
     }
     if (used.size === comp.length && ring.length >= 3) out.push(ring);
@@ -1490,6 +1541,107 @@ function hatchAt211(q, {
   let all = [outer, ...islands].slice(0, 32).map(r => simplify211(r));
   drawingBatch(CadDrawing.hatch(all, spacing, angle));
   log(tr25('Zakreskowano obszar') + (islands.length ? ' · ' + tr25('wyspy:') + ' ' + islands.length : ''));
+}
+
+// 2.12: dokładne pole, obwód i momenty statyczne konturu (twierdzenie Greena, łuki całkowane analitycznie).
+function ringMeasure212(segs) {
+  let A = 0,
+    Sx = 0,
+    Sy = 0,
+    L = 0;
+  for (let g of segs) {
+    if (g.c) {
+      let {
+        x: cx,
+        y: cy
+      } = g.c, r = g.r,
+        F = t => {
+          let c = Math.cos(t),
+            sn = Math.sin(t);
+          return {
+            A: (r * r * t + cx * r * sn - cy * r * c) / 2,
+            Sx: r * (cx * cx * sn + 2 * cx * r * (t / 2 + Math.sin(2 * t) / 4) + r * r * (sn - sn ** 3 / 3)) / 2,
+            Sy: r * (-cy * cy * c + 2 * cy * r * (t / 2 - Math.sin(2 * t) / 4) + r * r * (-c + c ** 3 / 3)) / 2
+          };
+        },
+        f0 = F(g.t0),
+        f1 = F(g.t0 + g.sw);
+      A += f1.A - f0.A;
+      Sx += f1.Sx - f0.Sx;
+      Sy += f1.Sy - f0.Sy;
+      L += r * Math.abs(g.sw);
+    } else {
+      let {
+        a: p,
+        b: q
+      } = g, dx = q.x - p.x, dy = q.y - p.y;
+      A += (p.x * q.y - q.x * p.y) / 2;
+      // ∫x² dy oraz ∫y² dx po odcinku (x, y liniowe w t)
+      Sx += dy * (p.x * p.x + p.x * q.x + q.x * q.x) / 6;
+      Sy -= dx * (p.y * p.y + p.y * q.y + q.y * q.y) / 6;
+      L += Math.hypot(dx, dy);
+    }
+  }
+  return {
+    A,
+    Sx,
+    Sy,
+    L
+  };
+}
+
+function regionAt212(q) {
+  let rings = loops211(doc.entities.filter(visible).filter(e => !['hatch15'].includes(e.layer))),
+    around = rings.filter(r => inRing211(q, r)).sort((a, b) => ringArea211(a) - ringArea211(b));
+  if (!around.length) throw Error('Nie znaleziono zamkniętego konturu wokół tego punktu. Narysuj kontur z połączonych linii lub łuków albo użyj prostokąta lub okręgu.');
+  let outer = around[0],
+    inner = rings.filter(r => r !== outer && !inRing211(q, r) && r.every(v => inRing211(v, outer))),
+    islands = inner.filter(r => !inner.some(o => o !== r && ringArea211(o) > ringArea211(r) && r.every(v => inRing211(v, o))));
+  return {
+    outer,
+    islands
+  };
+}
+
+function areaAt212(q) {
+  let {
+    outer,
+    islands
+  } = regionAt212(q),
+    m = r => {
+      let k = ringMeasure212(r.segs),
+        s = Math.sign(k.A) || 1;
+      return {
+        A: k.A * s,
+        Sx: k.Sx * s,
+        Sy: k.Sy * s,
+        L: k.L
+      };
+    },
+    o = m(outer),
+    hs = islands.map(m),
+    A = o.A - hs.reduce((t, h) => t + h.A, 0),
+    Sx = o.Sx - hs.reduce((t, h) => t + h.Sx, 0),
+    Sy = o.Sy - hs.reduce((t, h) => t + h.Sy, 0),
+    Lh = hs.reduce((t, h) => t + h.L, 0),
+    res = {
+      area: A,
+      perimeter: o.L,
+      holes: hs.length,
+      holesPerimeter: Lh,
+      centroid: A > 1e-12 ? pt(Sx / A, Sy / A) : null
+    },
+    f = v => v.toFixed(2);
+  area212 = {
+    ring: outer,
+    islands,
+    centroid: res.centroid
+  };
+  log(tr25('Pole') + ': ' + f(res.area) + ' mm² · ' + tr25('obwód') + ': ' + f(res.perimeter) + ' mm' +
+    (hs.length ? ' · ' + tr25('otwory') + ': ' + hs.length + ' (' + tr25('obwód otworów') + ': ' + f(Lh) + ' mm)' : '') +
+    (res.centroid ? ' · ' + tr25('środek ciężkości') + ': (' + f(res.centroid.x) + ', ' + f(res.centroid.y) + ')' : ''));
+  draw();
+  return res;
 }
 
 function nearestAt29(p) {
@@ -1560,7 +1712,7 @@ function segBox29(a, b, r) {
 
 function boxSelect29(r, crossing) {
   const inside = q => q.x >= r.xmin && q.x <= r.xmax && q.y >= r.ymin && q.y <= r.ymax;
-  return doc.entities.filter(visible).filter(e => {
+  return doc.entities.filter(selectable).filter(e => {
     let segs = shapeSegs29(e);
     if (!segs.length) return false;
     return crossing ? segs.some(([a, b]) => segBox29(a, b, r)) : segs.every(([a, b]) => inside(a) && inside(b));
@@ -1618,6 +1770,16 @@ function addPoint(p) {
       return;
     }
     if (editTools28.includes(tool)) return editPoint28();
+    if (tool === 'dimcont' || tool === 'dimbase') {
+      points = [];
+      chainDim212(tool.slice(3), a);
+      return;
+    }
+    if (tool === 'area') {
+      points = [];
+      areaAt212(a);
+      return;
+    }
     if (tool === 'hatchpick') {
       points = [];
       hatchAt211(a, hatchSettings211());
@@ -1862,6 +2024,17 @@ function fit() {
   draw();
 }
 
+function setLayerLock212(id, on) {
+  let l = doc.layers.find(x => x.id === id);
+  if (!l) throw Error('Nie ma takiej warstwy.');
+  checkpoint();
+  if (on) l.locked = true;
+  else delete l.locked;
+  if (on) selected = new Set([...selected].filter(i => !locked212(doc.entities.find(e => e.id === i))));
+  log(tr25(on ? 'Zablokowano warstwę' : 'Odblokowano warstwę') + ' ' + l.name);
+  changed();
+}
+
 function refresh() {
   let list = $('layers');
   list.replaceChildren();
@@ -1896,7 +2069,14 @@ function refresh() {
       doc.active = l.id;
       changed();
     };
-    row.append(check, color, b);
+    let lock = document.createElement('button');
+    lock.className = 'lock' + (l.locked ? ' on' : '');
+    lock.textContent = l.locked ? '🔒' : '🔓';
+    lock.title = tr25(l.locked ? 'Odblokuj warstwę' : 'Zablokuj warstwę');
+    lock.setAttribute('aria-label', lock.title + ' ' + l.name);
+    lock.setAttribute('aria-pressed', String(!!l.locked));
+    lock.onclick = () => setLayerLock212(l.id, !l.locked);
+    row.append(check, color, b, lock);
     list.append(row);
   }
   let items = doc.entities.filter(e => selected.has(e.id));
@@ -1930,9 +2110,14 @@ function refresh() {
     s.setAttribute('aria-label', 'Przenieś do warstwy');
     let o = new Option('Przenieś do warstwy…', '');
     s.add(o);
-    for (let l of doc.layers) s.add(new Option(l.name, l.id));
+    for (let l of doc.layers) s.add(new Option(l.name + (l.locked ? ' 🔒' : ''), l.id));
     s.onchange = () => {
       if (s.value === '') return;
+      if (doc.layers.find(l => l.id === s.value)?.locked) {
+        s.value = '';
+        log('Warstwa docelowa jest zablokowana.');
+        return;
+      }
       checkpoint();
       for (let e of items) e.layer = s.value;
       selected.clear();
@@ -2115,12 +2300,28 @@ function commit(next, ids) {
   else if (next.sheet || next.layers.some(l => ['hidden15', 'hatch15'].includes(l.id))) next.version = Math.max(next
     .version, 3);
   else if (next.dimStyle || next.entities.some(e => e.type === 'tdim')) next.version = Math.max(next.version, 2);
+  lockGuard212(doc, next);
   assoc211(doc, next);
   validate(next);
   checkpoint();
   doc = next;
   selected = new Set(ids);
   changed();
+}
+
+// 2.12: obiekty na zablokowanych warstwach są widoczne i przyciągają kursor, ale nie można ich zmienić ani usunąć.
+function lockGuard212(prev, next) {
+  let lockedIds = new Set(next.layers.filter(l => l.locked).map(l => l.id));
+  if (!lockedIds.size || !prev) return;
+  let now = new Map(next.entities.map(e => [e.id, e])),
+    before = new Map(prev.entities.map(e => [e.id, e]));
+  for (let e of prev.entities) {
+    if (!lockedIds.has(e.layer)) continue;
+    let n = now.get(e.id);
+    if (!n || n !== e && JSON.stringify(n) !== JSON.stringify(e)) throw Error('Obiekt leży na zablokowanej warstwie. Odblokuj warstwę (kłódka w panelu WARSTWY).');
+  }
+  for (let e of next.entities)
+    if (lockedIds.has(e.layer) && !before.has(e.id)) throw Error('Warstwa docelowa jest zablokowana.');
 }
 
 // 2.11: wymiary skojarzone – wymiar zapamiętuje punkty charakterystyczne obiektów i podąża za ich zmianą.
@@ -2179,6 +2380,7 @@ function assoc211(prev, next) {
   for (let j = 0; j < next.entities.length; j++) {
     let d = next.entities[j];
     if (d.type !== 'dim' && d.type !== 'tdim') continue;
+    if (next.layers.find(l => l.id === d.layer)?.locked) continue;
     if (!same(d)) {
       // nowy lub edytowany wymiar – skojarz od nowa z geometrią leżącą w jego punktach
       d = next.entities[j] = JSON.parse(JSON.stringify(d));
@@ -2415,6 +2617,8 @@ const aliases = {
   DR: 'DIMR',
   DD: 'DIMD',
   DAN: 'DIMANGLE',
+  DCO: 'DIMCONT',
+  DBA: 'DIMBASE',
   L: 'LINE',
   REC: 'RECT',
   R: 'RECT',
@@ -2447,6 +2651,8 @@ const aliases = {
 const syntax = {
   DIMALIGNED: 'DIMALIGNED X,Y X,Y X,Y',
   DIMH: 'DIMH X,Y X,Y X,Y',
+  DIMCONT: 'DIMCONT X,Y [X,Y …]',
+  DIMBASE: 'DIMBASE X,Y [X,Y …]',
   DIMV: 'DIMV X,Y X,Y X,Y',
   DIMR: 'DIMR ID kąt [długość_linii]',
   DIMD: 'DIMD ID kąt [długość_linii]',
@@ -2483,6 +2689,8 @@ const syntax = {
   FIT: 'FIT',
   HELP: 'HELP',
   SELECT: 'SELECT ID [ID ...] | SELECT ALL | SELECT NONE',
+  LAYLOCK: 'LAYLOCK nazwa_warstwy',
+  LAYUNLOCK: 'LAYUNLOCK nazwa_warstwy',
   POINT: 'POINT X,Y (aktywne narzędzie rysowania)',
   TEXT: 'TEXT X,Y wysokość [<kąt] treść',
   TEXTEDIT: 'TEXTEDIT ID nowa treść',
@@ -2585,6 +2793,47 @@ function commandFeedback27(cmd) {
   log(m.endsWith(':') ? tr25(m) + ' ' + objectsText(selected.size) : m);
 }
 
+// 2.12: wymiarowanie łańcuchowe (DIMCONT) i od bazy (DIMBASE) – kolejne wymiary dokładane do ostatniego wymiaru liniowego.
+const LINMODES212 = ['aligned', 'horizontal', 'vertical'];
+
+function chainBase212() {
+  let sel = [...selected].map(id => doc.entities.find(e => e.id === id));
+  if (sel.length === 1 && sel[0]?.type === 'tdim' && LINMODES212.includes(sel[0].mode)) return sel[0];
+  for (let i = doc.entities.length - 1; i >= 0; i--) {
+    let e = doc.entities[i];
+    if (e.type === 'tdim' && LINMODES212.includes(e.mode) && visible(e)) return e;
+  }
+  throw Error('Najpierw postaw wymiar liniowy (poziomy, pionowy lub równoległy) albo zaznacz jeden taki wymiar.');
+}
+
+function chainData212(kind, q) {
+  let b = chainBase212(),
+    u = pt(Math.cos(b.axis), Math.sin(b.axis)),
+    n = pt(-u.y, u.x),
+    along = p => dot(p, u),
+    line = dot(b.c, n),
+    side = Math.sign(line - dot(b.a, n)) || 1,
+    // jak w programach CAD: łańcuch zaczyna się w drugim punkcie poprzedniego wymiaru, baza to jego pierwszy punkt
+    start = kind === 'cont' ? b.b : b.a;
+  if (Math.abs(along(q) - along(start)) < 1e-9) throw Error('Punkty muszą być różne.');
+  if (kind === 'base') line += side * Math.max(7, 2 * b.style.height + 2 * b.style.gap);
+  let r9 = v => Math.round(v * 1e9) / 1e9,
+    c0 = addp(start, mul(n, line - dot(start, n))),
+    c = pt(r9(c0.x), r9(c0.y));
+  return tdimData(b.mode, pt(start.x, start.y), pt(q.x, q.y), c, {
+    axis: b.axis,
+    style: clone(b.style)
+  });
+}
+
+function chainDim212(kind, q) {
+  make('tdim', chainData212(kind, q));
+  let e = doc.entities.at(-1);
+  selected = new Set([e.id]);
+  refresh();
+  return e;
+}
+
 function dimensionCommand(cmd, a) {
   let modes = {
       DIMALIGNED: 'aligned',
@@ -2597,6 +2846,11 @@ function dimensionCommand(cmd, a) {
       DIMHOLE: 'hole',
       DIMTHREAD: 'thread'
     };
+  if (cmd === 'DIMCONT' || cmd === 'DIMBASE') {
+    if (!a.length || a.length > 50) throw Error(syntax[cmd]);
+    for (let q of a.map(parsePoint)) chainDim212(cmd === 'DIMCONT' ? 'cont' : 'base', q);
+    return true;
+  }
   if (modes[cmd]) {
     count(a, 3);
     make('tdim', tdimData(modes[cmd], ...a.map(parsePoint)));
@@ -2726,6 +2980,7 @@ Object.assign(syntax, {
   HATCH: 'HATCH odstęp kąt X,Y X,Y X,Y ...',
   HATCHSEL: 'HATCHSEL odstęp kąt',
   HATCHPICK: 'HATCHPICK X,Y [odstęp kąt]',
+  AREA: 'AREA X,Y',
   CENTERLINE: 'CENTERLINE X,Y X,Y',
   HIDDENLINE: 'HIDDENLINE X,Y X,Y',
   VIEWS: 'VIEWS BOX|TUBE FIRST|THIRD X,Y szer. wys. głęb./Øwew. odstęp',
@@ -2739,6 +2994,11 @@ function drawingCommand(cmd, a) {
   if (cmd === 'HATCH') {
     if (a.length < 5) throw Error(syntax.HATCH);
     drawingBatch(D.hatch([a.slice(2).map(parsePoint)], number(a[0]), number(a[1])));
+    return true;
+  }
+  if (cmd === 'AREA') {
+    count(a, 1);
+    areaAt212(parsePoint(a[0]));
     return true;
   }
   if (cmd === 'HATCHPICK') {
@@ -3129,15 +3389,26 @@ function executeCommand(cmd, a) {
       count(a, 0);
       if (!$('helpDialog').open) openHelp27();
       break;
+    case 'LAYLOCK':
+    case 'LAYUNLOCK': {
+      if (!a.length) throw Error(syntax[cmd]);
+      let q = a.join(' ').toLowerCase(),
+        l = doc.layers.find(x => x.id.toLowerCase() === q || x.name.toLowerCase() === q);
+      if (!l) throw Error('Nie ma takiej warstwy.');
+      setLayerLock212(l.id, cmd === 'LAYLOCK');
+      break;
+    }
     case 'SELECT': {
       if (!a.length) throw Error(syntax.SELECT);
-      if (a.length === 1 && a[0].toUpperCase() === 'ALL') selected = new Set(doc.entities.filter(visible).map(e => e
+      if (a.length === 1 && a[0].toUpperCase() === 'ALL') selected = new Set(doc.entities.filter(selectable).map(e => e
         .id));
       else if (a.length === 1 && a[0].toUpperCase() === 'NONE') selected.clear();
       else {
         let ids = a.map(number);
         if (ids.some(id => !doc.entities.some(e => e.id === id && visible(e)))) throw Error(
           'Nie ma widocznego obiektu o podanym ID.');
+        if (ids.some(id => doc.entities.some(e => e.id === id && locked212(e)))) throw Error(
+          'Obiekt leży na zablokowanej warstwie. Odblokuj warstwę (kłódka w panelu WARSTWY).');
         selected = new Set(ids);
       }
       refresh();
@@ -3145,7 +3416,7 @@ function executeCommand(cmd, a) {
     }
     case 'POINT':
       count(a, 1);
-      if (!['line', 'rect', 'circle', 'arc', 'dim', 'dimaligned', 'dimhorizontal', 'dimvertical', 'poly', 'polygon',
+      if (!['line', 'rect', 'circle', 'arc', 'dim', 'dimaligned', 'dimhorizontal', 'dimvertical', 'dimcont', 'dimbase', 'area', 'poly', 'polygon',
           'measure'
         ].includes(tool)) throw Error('Wybierz narzędzie rysowania.');
       p = parsePoint(a[0]);
@@ -3206,7 +3477,8 @@ function validate(d) {
     ls = new Set();
   for (let l of d.layers) {
     if (!l || typeof l.id !== 'string' || ls.has(l.id) || typeof l.name !== 'string' || l.name.length > 80 || !
-      /^#[0-9a-f]{6}$/i.test(l.color) || typeof l.visible !== 'boolean') fail();
+      /^#[0-9a-f]{6}$/i.test(l.color) || typeof l.visible !== 'boolean' || l.locked !== undefined && typeof l.locked !==
+      'boolean') fail();
     ls.add(l.id);
   }
   if (!ls.has(d.active)) fail();
@@ -3966,6 +4238,33 @@ function setOverlay29(m, r) {
   $('overlayToggle').hidden = !overlay29;
   $('overlayToggle').textContent = tr25('Ukryj podpowiedzi na rysunku');
   draw();
+}
+
+function drawArea212() {
+  ctx.save();
+  ctx.beginPath();
+  for (let r of [area212.ring, ...area212.islands]) r.forEach((v, i) => {
+    let q = screen(v);
+    i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y);
+    if (i === r.length - 1) ctx.closePath();
+  });
+  ctx.fillStyle = 'rgba(77, 208, 225, .18)';
+  ctx.fill('evenodd');
+  ctx.strokeStyle = '#4dd0e1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (area212.centroid) {
+    let q = screen(area212.centroid);
+    ctx.beginPath();
+    ctx.moveTo(q.x - 8, q.y);
+    ctx.lineTo(q.x + 8, q.y);
+    ctx.moveTo(q.x, q.y - 8);
+    ctx.lineTo(q.x, q.y + 8);
+    ctx.moveTo(q.x + 4, q.y);
+    ctx.arc(q.x, q.y, 4, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawOverlay29() {

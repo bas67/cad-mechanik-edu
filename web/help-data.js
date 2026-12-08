@@ -27,9 +27,9 @@
           "de": "Koordinaten und Genauigkeit"
         },
         "body": {
-          "pl": "X,Y to punkt absolutny; @dX,dY to punkt względem ostatniego poprawnego punktu. @długość<kąt oznacza współrzędne biegunowe względne. Kąty dodatnie biegną przeciwnie do ruchu wskazówek zegara. SNAP przyciąga do siatki, OSNAP do punktów geometrii, ORTHO ogranicza kierunek. POINT podaje dokładny punkt aktywnemu narzędziu.",
-          "en": "X,Y is an absolute point; @dX,dY is relative to the last valid point. @length<angle specifies a relative polar point. Positive angles are counterclockwise. SNAP uses the grid, OSNAP geometry points, ORTHO constrains direction. POINT supplies an exact point to the active drawing tool.",
-          "de": "X,Y ist ein absoluter Punkt; @dX,dY bezieht sich auf den letzten gültigen Punkt. @Länge<Winkel definiert relative Polarkoordinaten. Positive Winkel laufen gegen den Uhrzeigersinn. SNAP fängt Rasterpunkte, OSNAP Objektpunkte; ORTHO beschränkt die Richtung. POINT übergibt einen exakten Punkt an das aktive Werkzeug."
+          "pl": "X,Y to punkt absolutny; @dX,dY to punkt względem ostatniego poprawnego punktu. @długość<kąt oznacza współrzędne biegunowe względne. Kąty dodatnie biegną przeciwnie do ruchu wskazówek zegara. SNAP przyciąga do siatki, OSNAP do punktów geometrii, ORTHO ogranicza kierunek. POINT podaje dokładny punkt aktywnemu narzędziu. DIST mierzy odległość, a AREA (narzędzie Pole i obwód) – kliknięty zamknięty kontur: pole bez otworów, obwód i środek ciężkości; łuki liczone są dokładnie.",
+          "en": "X,Y is an absolute point; @dX,dY is relative to the last valid point. @length<angle specifies a relative polar point. Positive angles are counterclockwise. SNAP uses the grid, OSNAP geometry points, ORTHO constrains direction. POINT supplies an exact point to the active drawing tool. DIST measures a distance, AREA (Area and perimeter tool) a clicked closed outline: area without holes, perimeter and centroid; arcs are calculated exactly.",
+          "de": "X,Y ist ein absoluter Punkt; @dX,dY bezieht sich auf den letzten gültigen Punkt. @Länge<Winkel definiert relative Polarkoordinaten. Positive Winkel laufen gegen den Uhrzeigersinn. SNAP fängt Rasterpunkte, OSNAP Objektpunkte; ORTHO beschränkt die Richtung. POINT übergibt einen exakten Punkt an das aktive Werkzeug. DIST misst einen Abstand, AREA (Werkzeug Fläche und Umfang) eine angeklickte geschlossene Kontur: Fläche ohne Löcher, Umfang und Schwerpunkt; Bögen werden exakt berechnet."
         },
         "example": "LINE 10,10 @60,0\nPLINE 0,0 @40<0 @20<90 CLOSE",
         "steps": null,
@@ -40,13 +40,13 @@
         "category": "basics",
         "title": {
           "pl": "Zaznaczanie, widok i skróty",
-          "en": "Selection, view and shortcuts Drag a box on empty space: to the right (blue) selects objects fully inside, to the left (green, dashed) also crossed objects.",
-          "de": "Auswahl, Ansicht und Tastenkürzel Rahmen auf freier Fläche ziehen: nach rechts (blau) wählt vollständig enthaltene Objekte, nach links (grün, gestrichelt) auch geschnittene."
+          "en": "Selection, view and shortcuts",
+          "de": "Auswahl, Ansicht und Tastenkürzel"
         },
         "body": {
-          "pl": "Kliknij obiekt; Shift dodaje do zaznaczenia. Przeciągnij ramkę na pustym miejscu: w prawo (niebieska) zaznacza obiekty leżące w całości w ramce, w lewo (zielona, przerywana) także obiekty przecinane. Właściwości pokazują ID. Kółko myszy zmienia powiększenie, środkowy przycisk lub Dłoń przesuwa widok. FIT dopasowuje rysunek. Skróty poza polami tekstowymi: L linia, C okrąg, R prostokąt, V wybór, H dłoń, Ctrl+Z cofnij, Ctrl+Y ponów, Esc anuluj, F1 pomoc.",
-          "en": "Click an object; Shift adds to the selection. Properties show its ID. Mouse wheel zooms; middle button or Pan moves the view. FIT fits the drawing. Outside text fields: L line, C circle, R rectangle, V select, H pan, Ctrl+Z undo, Ctrl+Y redo, Esc cancel, F1 help.",
-          "de": "Klicke ein Objekt; Umschalt erweitert die Auswahl. Eigenschaften zeigen die ID. Mausrad zoomt; mittlere Taste oder Hand verschiebt die Ansicht. FIT passt die Zeichnung ein. Außerhalb von Textfeldern: L Linie, C Kreis, R Rechteck, V Auswahl, H Hand, Strg+Z rückgängig, Strg+Y wiederholen, Esc abbrechen, F1 Hilfe."
+          "pl": "Kliknij obiekt; Shift dodaje do zaznaczenia. Przeciągnij ramkę na pustym miejscu: w prawo (niebieska) zaznacza obiekty leżące w całości w ramce, w lewo (zielona, przerywana) także obiekty przecinane. Właściwości pokazują ID. Kłódka przy warstwie (LAYLOCK / LAYUNLOCK) blokuje ją: obiekty są widoczne i przyciągają kursor, ale nie da się ich zaznaczyć, zmienić ani usunąć. Kółko myszy zmienia powiększenie, środkowy przycisk lub Dłoń przesuwa widok. FIT dopasowuje rysunek. Skróty poza polami tekstowymi: L linia, C okrąg, R prostokąt, V wybór, H dłoń, Ctrl+Z cofnij, Ctrl+Y ponów, Esc anuluj, F1 pomoc.",
+          "en": "Click an object; Shift adds to the selection. Drag a box on empty space: to the right (blue) selects objects fully inside, to the left (green, dashed) also crossed objects. Properties show its ID. The padlock next to a layer (LAYLOCK / LAYUNLOCK) locks it: objects stay visible and snappable but cannot be selected, changed or deleted. Mouse wheel zooms; middle button or Pan moves the view. FIT fits the drawing. Outside text fields: L line, C circle, R rectangle, V select, H pan, Ctrl+Z undo, Ctrl+Y redo, Esc cancel, F1 help.",
+          "de": "Klicke ein Objekt; Umschalt erweitert die Auswahl. Rahmen auf freier Fläche ziehen: nach rechts (blau) wählt vollständig enthaltene Objekte, nach links (grün, gestrichelt) auch geschnittene. Eigenschaften zeigen die ID. Das Schloss neben einem Layer (LAYLOCK / LAYUNLOCK) sperrt ihn: Objekte bleiben sichtbar und fangbar, lassen sich aber nicht wählen, ändern oder löschen. Mausrad zoomt; mittlere Taste oder Hand verschiebt die Ansicht. FIT passt die Zeichnung ein. Außerhalb von Textfeldern: L Linie, C Kreis, R Rechteck, V Auswahl, H Hand, Strg+Z rückgängig, Strg+Y wiederholen, Esc abbrechen, F1 Hilfe."
         },
         "example": "SELECT ALL\nSELECT NONE\nFIT",
         "steps": null,
@@ -163,9 +163,9 @@
           "de": "Bemaßung, Toleranzen und Passungen"
         },
         "body": {
-          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
-          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
-          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. Maße sind assoziativ: eine an Objektpunkten (Endpunkt, Mitte, Zentrum) gesetzte Bemaßung folgt dem Objekt beim Verschieben, Bearbeiten mit Griffen und Ändern des Radius; wird das Objekt gelöscht, bleibt die Bemaßung ohne Verknüpfung erhalten (🔗 in EIGENSCHAFTEN). Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
+          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. DIMCONT dokłada wymiary łańcuchowo (od końca poprzedniego), DIMBASE – od wspólnej bazy z piętrowymi liniami wymiarowymi. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
+          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. DIMCONT adds chain dimensions (from the end of the previous one), DIMBASE baseline dimensions from a common base with stacked dimension lines. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
+          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. DIMCONT ergänzt Kettenmaße (ab dem Ende des vorigen Maßes), DIMBASE Bezugsmaße von einer gemeinsamen Basis mit gestaffelten Maßlinien. Maße sind assoziativ: eine an Objektpunkten (Endpunkt, Mitte, Zentrum) gesetzte Bemaßung folgt dem Objekt beim Verschieben, Bearbeiten mit Griffen und Ändern des Radius; wird das Objekt gelöscht, bleibt die Bemaßung ohne Verknüpfung erhalten (🔗 in EIGENSCHAFTEN). Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
         },
         "example": "DIMH 0,0 100,0 0,-12\nDIMANGLE 0,0 40,0 30,30 20",
         "steps": null,
@@ -1088,6 +1088,61 @@
         "example": "HATCHSEL 3 45",
         "topic": "sections",
         "syntax": "HATCHSEL GAP A"
+      },
+      {
+        "cmd": "LAYLOCK",
+        "title": {
+          "pl": "Zablokuj warstwę",
+          "en": "Lock layer",
+          "de": "Layer sperren"
+        },
+        "example": "LAYLOCK Kontur",
+        "topic": "selection",
+        "syntax": "LAYLOCK NAME"
+      },
+      {
+        "cmd": "LAYUNLOCK",
+        "title": {
+          "pl": "Odblokuj warstwę",
+          "en": "Unlock layer",
+          "de": "Layer entsperren"
+        },
+        "example": "LAYUNLOCK Kontur",
+        "topic": "selection",
+        "syntax": "LAYUNLOCK NAME"
+      },
+      {
+        "cmd": "DIMCONT",
+        "title": {
+          "pl": "Wymiarowanie łańcuchowe",
+          "en": "Chain dimensions",
+          "de": "Kettenbemaßung"
+        },
+        "example": "DIMCONT 50,0 90,0",
+        "topic": "dimensions",
+        "syntax": "DIMCONT X,Y [X,Y …]"
+      },
+      {
+        "cmd": "DIMBASE",
+        "title": {
+          "pl": "Wymiarowanie od bazy",
+          "en": "Baseline dimensions",
+          "de": "Bezugsbemaßung"
+        },
+        "example": "DIMBASE 50,0 90,0",
+        "topic": "dimensions",
+        "syntax": "DIMBASE X,Y [X,Y …]"
+      },
+      {
+        "cmd": "AREA",
+        "title": {
+          "pl": "Pole, obwód i środek ciężkości",
+          "en": "Area, perimeter and centroid",
+          "de": "Fläche, Umfang und Schwerpunkt"
+        },
+        "example": "AREA 50,30",
+        "topic": "coordinates",
+        "syntax": "AREA X,Y"
       },
       {
         "cmd": "HATCHPICK",

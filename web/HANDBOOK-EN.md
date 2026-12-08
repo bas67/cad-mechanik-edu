@@ -291,6 +291,18 @@ ELEC
 
 `DIMANGLE 0,0 40,0 30,30 20`
 
+### DIMCONT — Chain dimensions
+
+`DIMCONT X,Y [X,Y …]`
+
+`DIMCONT 50,0 90,0`
+
+### DIMBASE — Baseline dimensions
+
+`DIMBASE X,Y [X,Y …]`
+
+`DIMBASE 50,0 90,0`
+
 ### DIMHOLE — Hole designation
 
 `DIMHOLE ID A N [L]`
@@ -405,6 +417,12 @@ ELEC
 
 `DIST 0,0 30,40`
 
+### AREA — Area, perimeter and centroid
+
+`AREA X,Y`
+
+`AREA 50,30`
+
 ### POINT — Point
 
 `POINT X,Y`
@@ -416,6 +434,18 @@ ELEC
 `SELECT ID [ID …] | SELECT ALL | SELECT NONE`
 
 `SELECT 1 2`
+
+### LAYLOCK — Lock layer
+
+`LAYLOCK NAME`
+
+`LAYLOCK Kontur`
+
+### LAYUNLOCK — Unlock layer
+
+`LAYUNLOCK NAME`
+
+`LAYUNLOCK Kontur`
 
 ### DELETE — Delete
 
