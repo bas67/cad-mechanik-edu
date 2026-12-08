@@ -330,3 +330,18 @@ header div {
     display: none !important
   }
 }
+
+/* 2.9.0 teacher missions */
+.hint {
+  color: #8aa0b8;
+  font-size: .92em
+}
+
+.autocheck {
+  margin: .3em 0
+}
+
+ul.autocheck {
+  padding-left: 1.2em;
+  color: #e8c788
+}

@@ -829,3 +829,83 @@ test('2.8 teacher mission editor: build, check, store and select', () => {
   a.map.get('mAdd').onclick();
   assert.match(a.map.get('mStatus').textContent, /przynajmniej jedno/);
 });
+test('2.9 window and crossing selection', () => {
+  let a = setup();
+  a.cmd('LINE 0,0 10,0');
+  a.cmd('CIRCLE 50,0 5');
+  a.cmd('RECT 100,0 120,20');
+  a.cmd('TEXT 0,30 5 Opis');
+  const sel = () => a.run('JSON.stringify([...selected].sort((x,y)=>x-y))');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:-1,xmax:60,ymin:-6,ymax:6}, false))'), '[1,2]');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:5,xmax:52,ymin:-1,ymax:1}, false))'), '[]');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:5,xmax:52,ymin:-1,ymax:1}, true))'), '[1,2]');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:110,xmax:130,ymin:5,ymax:10}, true))'), '[3]');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:47,xmax:53,ymin:-3,ymax:3}, true))'), '[]', 'inside circle does not cross it');
+  assert.equal(a.run('JSON.stringify(boxSelect29({xmin:-1,xmax:40,ymin:25,ymax:40}, false))'), '[4]');
+  a.run('let A=screen(pt(-1,6)),B=screen(pt(60,-6)); finishBox29({a:A,b:B,shift:false})');
+  assert.equal(sel(), '[1,2]');
+  a.run('let C=screen(pt(130,25)),D=screen(pt(110,5)); finishBox29({a:C,b:D,shift:true})');
+  assert.equal(sel(), '[1,2,3]');
+  a.run('finishBox29({a:C,b:C,shift:false})');
+  assert.equal(sel(), '[]');
+});
+test('2.9 dynamic input uses mouse direction and typed values', () => {
+  let a = setup();
+  a.run('settings.snap=false; activateTool("line"); addPoint(pt(0,0)); hover=pt(3,4)');
+  a.run('applyDyn29("50")');
+  let l = a.data().entities[0];
+  assert.ok(Math.abs(l.b.x - 30) < 1e-9 && Math.abs(l.b.y - 40) < 1e-9);
+  a.run('activateTool("line"); addPoint(pt(0,0)); applyDyn29("@10,5")');
+  assert.deepEqual(a.data().entities[1].b, {
+    x: 10,
+    y: 5
+  });
+  a.run('activateTool("line"); addPoint(pt(0,0)); applyDyn29("20<90")');
+  assert.ok(Math.abs(a.data().entities[2].b.y - 20) < 1e-9);
+  a.run('activateTool("rect"); addPoint(pt(10,10)); hover=pt(0,0); applyDyn29("40,20")');
+  assert.deepEqual(a.data().entities[3].b, {
+    x: -30,
+    y: -10
+  });
+  a.run('activateTool("circle"); addPoint(pt(0,0)); hover=pt(0,1); applyDyn29("7.5")');
+  assert.equal(a.data().entities[4].r, 7.5);
+  a.run('activateTool("poly"); addPoint(pt(0,0)); hover=pt(1,0); applyDyn29("10"); hover=pt(10,5); applyDyn29("10")');
+  assert.equal(a.run('points.length'), 3);
+  a.run('selected=new Set([1]); activateTool("rotate"); addPoint(pt(0,0)); applyDyn29("90")');
+  let r = a.data().entities.find(e => e.id === 1);
+  assert.ok(Math.abs(r.b.x + 40) < 1e-9 && Math.abs(r.b.y - 30) < 1e-9);
+  a.run('activateTool("line"); addPoint(pt(0,0))');
+  assert.throws(() => a.run('applyDyn29("-5")'), /dodatnia/);
+  a.run('hover=pt(3,4)');
+  assert.match(a.run('liveValue29()'), /^L 5.00/);
+  a.run('openDyn29("1")');
+  assert.equal(a.map.get('dynInput').hidden, false);
+  a.run('closeDyn29()');
+  assert.equal(a.map.get('dynInput').hidden, true);
+});
+test('2.9 teacher mission overlay marks missing criteria and extra objects', () => {
+  let a = setup();
+  a.cmd('RECT 0,0 100,60');
+  a.cmd('CIRCLE 15,30 5');
+  a.map.get('mTitle').value = 'Płyta';
+  a.map.get('mTol').value = '0.1';
+  a.map.get('mStrict').checked = true;
+  a.map.get('mFromDrawing').onclick();
+  a.map.get('mAdd').onclick();
+  a.cmd('SELECT 2');
+  a.cmd('MOVE 5,0');
+  a.cmd('LINE 200,0 210,0');
+  a.map.get('check').onclick();
+  assert.equal(a.run('overlay29.missing.length'), 1);
+  assert.equal(a.run('overlay29.missing[0].kind'), 'circle');
+  assert.equal(a.run('JSON.stringify([...overlay29.extra].sort())'), '[2,3]');
+  assert.equal(a.map.get('overlayToggle').hidden, false);
+  a.run('draw()');
+  a.map.get('overlayToggle').onclick();
+  assert.equal(a.run('overlay29.hidden'), true);
+  a.cmd('UNDO');
+  a.cmd('UNDO');
+  a.map.get('check').onclick();
+  assert.equal(a.run('overlay29'), null);
+  assert.equal(a.map.get('overlayToggle').hidden, true);
+});

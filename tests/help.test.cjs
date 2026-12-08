@@ -5,9 +5,9 @@ const test = require('node:test'),
 const D = require('../web/help-data.js'),
   C = require('../web/help-core.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-test('help has 28 unique topics and 60 unique command entries', () => {
-  assert.equal(D.topics.length, 28);
-  assert.equal(new Set(D.topics.map(t => t.id)).size, 28);
+test('help has 29 unique topics and 60 unique command entries', () => {
+  assert.equal(D.topics.length, 29);
+  assert.equal(new Set(D.topics.map(t => t.id)).size, 29);
   assert.equal(D.commands.length, 60);
   assert.equal(new Set(D.commands.map(c => c.cmd)).size, 60);
 });
@@ -72,7 +72,7 @@ test('help assets present in HTML, PWA and Electron allowlist and test server', 
   assert.equal((html.match(/id="closeHelp"/g) || []).length, 1);
 });
 test('version bump leaves storage keys and database schema unchanged', () => {
-  assert.equal(require('../package.json').version, '2.8.0');
-  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.8.0'));
-  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.8.0'));
+  assert.equal(require('../package.json').version, '2.9.0');
+  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.9.0'));
+  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.9.0'));
 });

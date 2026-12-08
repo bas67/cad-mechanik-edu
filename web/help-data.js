@@ -40,11 +40,11 @@
         "category": "basics",
         "title": {
           "pl": "Zaznaczanie, widok i skróty",
-          "en": "Selection, view and shortcuts",
-          "de": "Auswahl, Ansicht und Tastenkürzel"
+          "en": "Selection, view and shortcuts Drag a box on empty space: to the right (blue) selects objects fully inside, to the left (green, dashed) also crossed objects.",
+          "de": "Auswahl, Ansicht und Tastenkürzel Rahmen auf freier Fläche ziehen: nach rechts (blau) wählt vollständig enthaltene Objekte, nach links (grün, gestrichelt) auch geschnittene."
         },
         "body": {
-          "pl": "Kliknij obiekt; Shift dodaje do zaznaczenia. Właściwości pokazują ID. Kółko myszy zmienia powiększenie, środkowy przycisk lub Dłoń przesuwa widok. FIT dopasowuje rysunek. Skróty poza polami tekstowymi: L linia, C okrąg, R prostokąt, V wybór, H dłoń, Ctrl+Z cofnij, Ctrl+Y ponów, Esc anuluj, F1 pomoc.",
+          "pl": "Kliknij obiekt; Shift dodaje do zaznaczenia. Przeciągnij ramkę na pustym miejscu: w prawo (niebieska) zaznacza obiekty leżące w całości w ramce, w lewo (zielona, przerywana) także obiekty przecinane. Właściwości pokazują ID. Kółko myszy zmienia powiększenie, środkowy przycisk lub Dłoń przesuwa widok. FIT dopasowuje rysunek. Skróty poza polami tekstowymi: L linia, C okrąg, R prostokąt, V wybór, H dłoń, Ctrl+Z cofnij, Ctrl+Y ponów, Esc anuluj, F1 pomoc.",
           "en": "Click an object; Shift adds to the selection. Properties show its ID. Mouse wheel zooms; middle button or Pan moves the view. FIT fits the drawing. Outside text fields: L line, C circle, R rectangle, V select, H pan, Ctrl+Z undo, Ctrl+Y redo, Esc cancel, F1 help.",
           "de": "Klicke ein Objekt; Umschalt erweitert die Auswahl. Eigenschaften zeigen die ID. Mausrad zoomt; mittlere Taste oder Hand verschiebt die Ansicht. FIT passt die Zeichnung ein. Außerhalb von Textfeldern: L Linie, C Kreis, R Rechteck, V Auswahl, H Hand, Strg+Z rückgängig, Strg+Y wiederholen, Esc abbrechen, F1 Hilfe."
         },
@@ -104,6 +104,23 @@
         "figure": "plate"
       },
       {
+        "id": "dynamic",
+        "category": "drawing",
+        "title": {
+          "pl": "Wpisywanie wartości w trakcie rysowania",
+          "en": "Typing values while drawing",
+          "de": "Werte beim Zeichnen eingeben"
+        },
+        "body": {
+          "pl": "Po pierwszym kliknięciu linii, polilinii, okręgu, prostokąta, łuku, wielokąta albo w narzędziach Przesuń, Kopiuj, Obróć i Lustro zacznij pisać cyfry – przy kursorze pojawi się pole. Kierunek wskazuje mysz (z ORTO: poziomo lub pionowo), wartość wpisujesz: długość (np. 50), przyrost dX,dY (np. 20,-10), biegunowo długość<kąt (np. 40<30), dla prostokąta szer.,wys. (np. 100,60), dla okręgu promień, dla obrotu kąt. Enter zatwierdza, Esc anuluje. Przy kursorze widać bieżącą długość i kąt.",
+          "en": "After the first click of a line, polyline, circle, rectangle, arc, polygon or in Move, Copy, Rotate and Mirror, start typing digits – a field appears at the cursor. The mouse gives the direction (with ORTHO: horizontal or vertical), you type the value: length (e.g. 50), offset dX,dY (e.g. 20,-10), polar length<angle (e.g. 40<30), width,height for a rectangle (e.g. 100,60), radius for a circle, angle for rotation. Enter confirms, Esc cancels. The current length and angle are shown at the cursor.",
+          "de": "Nach dem ersten Klick bei Linie, Polylinie, Kreis, Rechteck, Bogen, Vieleck oder in Verschieben, Kopieren, Drehen und Spiegeln einfach Ziffern tippen – am Cursor erscheint ein Feld. Die Maus gibt die Richtung vor (mit ORTHO waagerecht oder senkrecht), du gibst den Wert ein: Länge (z. B. 50), Versatz dX,dY (z. B. 20,-10), polar Länge<Winkel (z. B. 40<30), Breite,Höhe beim Rechteck (z. B. 100,60), Radius beim Kreis, Winkel beim Drehen. Enter bestätigt, Esc bricht ab. Am Cursor stehen aktuelle Länge und Winkel."
+        },
+        "example": "L → klik 0,0 → mysz w prawo → 100 Enter\nmysz w górę → 60 Enter",
+        "steps": null,
+        "figure": "coordinates"
+      },
+      {
         "id": "grips",
         "category": "drawing",
         "title": {
@@ -129,9 +146,9 @@
           "de": "Lehrer-Aufgaben – eigene Aufgaben mit automatischer Prüfung"
         },
         "body": {
-          "pl": "Narysuj wzorcowe rozwiązanie, otwórz AKADEMIA CAD → Misje nauczyciela… i kliknij „Pobierz kryteria z rysunku”. Odznacz elementy, których nie chcesz sprawdzać, ustaw tolerancję i opcję „Bez zbędnych obiektów”, a potem „Sprawdź na bieżącym rysunku” (wzór musi dać 100%). Zapisz plik .cad-mission.json i przekaż uczniom albo dodaj misję do listy w tym programie. Uczeń wczytuje plik, wybiera misję z gwiazdką i klika „Sprawdź rysunek” – zobaczy, które elementy są poprawne, a przy błędnych podpowiedź, np. najbliższy znaleziony okrąg. Prostokąt narysowany czterema liniami też się liczy. Wyniki misji nauczyciela nie trafiają do dziennika postępów.",
-          "en": "Draw the model solution, open CAD ACADEMY → Teacher missions… and click “Take criteria from the drawing”. Untick items you do not want to check, set the tolerance and “No extra objects”, then “Test on the current drawing” (the model must score 100%). Save the .cad-mission.json file for students or add the mission to the list in this program. Students load the file, choose the starred mission and click “Check drawing” – they see which items are correct and, for wrong ones, a hint such as the nearest circle found. A rectangle drawn as four lines also counts. Teacher mission results are not stored in the progress log.",
-          "de": "Zeichne die Musterlösung, öffne CAD-AKADEMIE → Lehrer-Aufgaben… und klicke „Kriterien aus Zeichnung übernehmen“. Wähle nicht zu prüfende Elemente ab, stelle Toleranz und „Keine überflüssigen Objekte“ ein, dann „An aktueller Zeichnung testen“ (das Muster muss 100 % erreichen). Speichere die Datei .cad-mission.json für Schüler oder füge die Aufgabe der Liste hinzu. Schüler laden die Datei, wählen die Aufgabe mit Stern und klicken „Zeichnung prüfen“ – sie sehen korrekte Elemente und bei Fehlern einen Hinweis, z. B. den nächstgelegenen Kreis. Ein Rechteck aus vier Linien zählt ebenfalls. Ergebnisse von Lehrer-Aufgaben werden nicht im Fortschrittsprotokoll gespeichert."
+          "pl": "Narysuj wzorcowe rozwiązanie, otwórz AKADEMIA CAD → Misje nauczyciela… i kliknij „Pobierz kryteria z rysunku”. Odznacz elementy, których nie chcesz sprawdzać, ustaw tolerancję i opcję „Bez zbędnych obiektów”, a potem „Sprawdź na bieżącym rysunku” (wzór musi dać 100%). Zapisz plik .cad-mission.json i przekaż uczniom albo dodaj misję do listy w tym programie. Uczeń wczytuje plik, wybiera misję z gwiazdką i klika „Sprawdź rysunek” – zobaczy, które elementy są poprawne, a przy błędnych podpowiedź, np. najbliższy znaleziony okrąg. Prostokąt narysowany czterema liniami też się liczy. Wyniki misji nauczyciela nie trafiają do dziennika postępów. Portal szkolny: nauczyciel w klasie wybiera „Przydziel misję nauczyciela” i wgrywa plik; uczeń pobiera plik misji przy zadaniu, a oddana praca jest sprawdzana automatycznie na serwerze (wynik i lista błędów widzą uczeń i nauczyciel). Po sprawdzeniu w edytorze brakujące elementy są zaznaczone na rysunku czerwoną przerywaną linią, a zbędne obiekty na pomarańczowo.",
+          "en": "Draw the model solution, open CAD ACADEMY → Teacher missions… and click “Take criteria from the drawing”. Untick items you do not want to check, set the tolerance and “No extra objects”, then “Test on the current drawing” (the model must score 100%). Save the .cad-mission.json file for students or add the mission to the list in this program. Students load the file, choose the starred mission and click “Check drawing” – they see which items are correct and, for wrong ones, a hint such as the nearest circle found. A rectangle drawn as four lines also counts. Teacher mission results are not stored in the progress log. School portal: in a class the teacher chooses “Assign a teacher mission” and uploads the file; students download the mission file from the assignment and submitted work is checked automatically on the server (both see the score and errors). After checking in the editor, missing items are drawn as red dashed shapes and extra objects in orange.",
+          "de": "Zeichne die Musterlösung, öffne CAD-AKADEMIE → Lehrer-Aufgaben… und klicke „Kriterien aus Zeichnung übernehmen“. Wähle nicht zu prüfende Elemente ab, stelle Toleranz und „Keine überflüssigen Objekte“ ein, dann „An aktueller Zeichnung testen“ (das Muster muss 100 % erreichen). Speichere die Datei .cad-mission.json für Schüler oder füge die Aufgabe der Liste hinzu. Schüler laden die Datei, wählen die Aufgabe mit Stern und klicken „Zeichnung prüfen“ – sie sehen korrekte Elemente und bei Fehlern einen Hinweis, z. B. den nächstgelegenen Kreis. Ein Rechteck aus vier Linien zählt ebenfalls. Ergebnisse von Lehrer-Aufgaben werden nicht im Fortschrittsprotokoll gespeichert. Schulportal: In der Klasse wählt die Lehrkraft „Lehrer-Aufgabe zuweisen“ und lädt die Datei hoch; Schüler laden die Aufgabendatei bei der Aufgabe herunter, Abgaben werden auf dem Server automatisch geprüft. Nach der Prüfung im Editor erscheinen fehlende Elemente rot gestrichelt und überflüssige Objekte orange."
         },
         "example": "RECT 0,0 100,60\nCIRCLE 15,30 5\nTEXT 0,65 5 Płytka",
         "steps": null,

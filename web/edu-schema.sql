@@ -40,3 +40,5 @@ CREATE TABLE IF NOT EXISTS team_activity(id INTEGER PRIMARY KEY AUTOINCREMENT,te
 CREATE INDEX IF NOT EXISTS team_members_user ON team_members(user_id);
 CREATE INDEX IF NOT EXISTS team_projects_team ON team_projects(team_id);
 CREATE INDEX IF NOT EXISTS team_activity_team ON team_activity(team_id,id);
+CREATE TABLE IF NOT EXISTS assignment_missions(assignment_id INTEGER PRIMARY KEY REFERENCES assignments(id) ON DELETE CASCADE,mission TEXT NOT NULL CHECK(length(mission) BETWEEN 2 AND 300000));
+CREATE TABLE IF NOT EXISTS submission_checks(submission_id INTEGER PRIMARY KEY REFERENCES submissions(id) ON DELETE CASCADE,passed INTEGER NOT NULL,total INTEGER NOT NULL,score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 100),details TEXT NOT NULL,checked TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

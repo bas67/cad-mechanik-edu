@@ -305,18 +305,22 @@
       res[i] = {
         label: label(c, lang),
         ok,
-        detail
+        detail,
+        index: i
       };
     }
     results.push(...res);
+    let extraIds = [];
     if (m.strict) {
       const counted = new Set(m.criteria.map(c => c.kind));
-      let extra = entities.filter(e => {
+      let extraList = entities.filter(e => {
         let k = e.type === 'tdim' ? 'dim' : e.type;
         if ((k === 'dim' || k === 'text') && !counted.has(k)) return false;
         if (e.type === 'rect' || e.type === 'line') return !segs.filter(s => s.id === e.id).every(s => usedSeg.has(s.k)) && !used.has(e.id);
         return !used.has(e.id);
-      }).length;
+      });
+      extraIds = extraList.map(e => e.id);
+      let extra = extraList.length;
       results.push({
         label: t.extra,
         ok: extra === 0,
@@ -326,6 +330,7 @@
     let passed = results.filter(r => r.ok).length;
     return {
       results,
+      extraIds,
       passed,
       total: results.length,
       score: Math.round(100 * passed / results.length)

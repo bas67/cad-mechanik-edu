@@ -1839,3 +1839,20 @@ main {
 .missionDialog textarea:focus-visible {
   outline: 2px solid var(--accent)
 }
+
+/* ===== 2.9.0 dynamic input ===== */
+#canvasWrap {
+  position: relative
+}
+
+.dynInput {
+  position: absolute;
+  z-index: 5;
+  width: 150px;
+  padding: 4px 7px;
+  font: 13px ui-monospace, monospace;
+  background: #0c1622;
+  color: #9fe8ff;
+  border: 1px solid #69e5ff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45)
+}

@@ -64,6 +64,8 @@ let doc = base(),
   hover = null,
   dragging = null,
   gripDrag28 = null,
+  boxSel29 = null,
+  overlay29 = null,
   width = 1,
   height = 1,
   scale = 2,
@@ -76,12 +78,13 @@ let doc = base(),
     ortho: false
   };
 const tools = [
-  ['select', '↖ Wybierz', 'V', 'Kliknij obiekt; Shift dodaje do zaznaczenia.'],
+  ['select', '↖ Wybierz', 'V',
+    'Kliknij obiekt lub przeciągnij ramkę: w prawo – całe obiekty, w lewo – także przecinane. Shift dodaje.'],
   ['pan', '✥ Dłoń', 'H', 'Przeciągnij, aby przesunąć widok.'],
-  ['line', '╱ Linia', 'L', 'Wskaż początek i koniec linii.'],
+  ['line', '╱ Linia', 'L', 'Wskaż początek, potem koniec – albo wpisz długość i Enter (kierunek z myszy).'],
   ['poly', '⌁ Polilinia', 'P', 'Wskaż kolejne punkty; Zakończ lub Zamknij.'],
-  ['rect', '□ Prostokąt', 'R', 'Wskaż dwa przeciwległe narożniki.'],
-  ['circle', '○ Okrąg', 'C', 'Wskaż środek i punkt na obwodzie.'],
+  ['rect', '□ Prostokąt', 'R', 'Wskaż dwa narożniki – albo po pierwszym wpisz szer.,wys. i Enter.'],
+  ['circle', '○ Okrąg', 'C', 'Wskaż środek i punkt na obwodzie – albo wpisz promień i Enter.'],
   ['arc', '◔ Łuk', 'A', 'Wskaż środek, początek i kierunek końca łuku.'],
   ['polygon', '⬡ Wielokąt', 'G', 'Wskaż środek i wierzchołek.'],
   ['measure', '↗ Pomiar', 'M', 'Wskaż dwa punkty.'],
@@ -213,6 +216,7 @@ function activateTool(t) {
   points = [];
   hover = null;
   gripDrag28 = null;
+  boxSel29 = null;
   $('toolTitle').textContent = tr25(tools.find(x => x[0] === t)[1]);
   $('hint').textContent = tr25(tools.find(x => x[0] === t)[3]);
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
@@ -893,6 +897,7 @@ function draw() {
   let p = preview();
   if (p) render(p, '#ffce73', true);
   for (let ghost of editPreview28()) render(ghost, '#ffce73', true);
+  if (overlay29 && !overlay29.hidden) drawOverlay29();
   if (editTools28.includes(tool) && points.length && hover) {
     ctx.save();
     ctx.strokeStyle = '#ffce73';
@@ -913,6 +918,20 @@ function draw() {
     }
   }
   if (gripDrag28?.preview) render(gripDrag28.preview, '#ffce73', true);
+  if (boxSel29 && Math.hypot(boxSel29.b.x - boxSel29.a.x, boxSel29.b.y - boxSel29.a.y) >= 4) {
+    let {
+      a,
+      b
+    } = boxSel29, crossing = b.x < a.x;
+    ctx.save();
+    ctx.fillStyle = crossing ? 'rgba(80,200,120,.12)' : 'rgba(70,140,255,.14)';
+    ctx.strokeStyle = crossing ? '#5fd38a' : '#5aa2ff';
+    ctx.setLineDash(crossing ? [6, 4] : []);
+    ctx.lineWidth = 1;
+    ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    ctx.strokeRect(Math.min(a.x, b.x) + .5, Math.min(a.y, b.y) + .5, Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    ctx.restore();
+  }
   if (tool === 'poly' && points.length) {
     let chain = hover ? [...points, hover] : points;
     for (let i = 1; i < chain.length; i++) render({
@@ -939,6 +958,16 @@ function draw() {
       ctx.font = '11px monospace';
       ctx.textAlign = 'left';
       ctx.fillText(snapLabel, q.x + 13, q.y - 10);
+    }
+    let live = liveValue29();
+    if (live && $('dynInput').hidden) {
+      ctx.font = '11px monospace';
+      ctx.textAlign = 'left';
+      let w = ctx.measureText?.(live)?.width || live.length * 7;
+      ctx.fillStyle = 'rgba(12,22,34,.85)';
+      ctx.fillRect(q.x + 12, q.y + 8, w + 8, 17);
+      ctx.fillStyle = '#9fe8ff';
+      ctx.fillText(live, q.x + 16, q.y + 20);
     }
   }
   $('zoomStatus').textContent = scale.toFixed(2) + ' px/mm';
@@ -999,6 +1028,232 @@ function pick(p, shift) {
     if (shift && selected.has(nearest.id)) selected.delete(nearest.id);
     else selected.add(nearest.id);
   }
+  refresh();
+}
+
+// 2.9: dynamic input – direction from the mouse, value from the keyboard.
+const dynTools29 = ['line', 'poly', 'rect', 'circle', 'arc', 'polygon', 'move', 'copy', 'rotate', 'mirror'];
+let screen29 = null;
+
+function dynDir29(base) {
+  let d = hover ? sub(hover, base) : pt(1, 0),
+    l = Math.hypot(d.x, d.y);
+  return l > 1e-9 ? mul(d, 1 / l) : pt(1, 0);
+}
+
+function dynKind29() {
+  if (tool === 'rect') return 'size';
+  if (['circle', 'polygon'].includes(tool) || tool === 'arc' && points.length === 1) return 'radius';
+  if (tool === 'rotate' || tool === 'arc') return 'angle';
+  return 'length';
+}
+
+function liveValue29() {
+  if (!dynTools29.includes(tool) || !points.length || !hover) return '';
+  let a = points.at(-1),
+    d = sub(hover, a),
+    ang = (Math.atan2(d.y, d.x) * 180 / Math.PI + 360) % 360,
+    k = dynKind29();
+  if (k === 'size') return `${Math.abs(d.x).toFixed(2)} × ${Math.abs(d.y).toFixed(2)}`;
+  if (k === 'radius') return 'R ' + dist(points[0], hover).toFixed(2);
+  if (k === 'angle') {
+    if (tool === 'rotate') return points.length === 2 ? '' : '∠ ' + ang.toFixed(1) + '°';
+    let c = points[0];
+    return '∠ ' + (sweep(Math.atan2(points[1].y - c.y, points[1].x - c.x), Math.atan2(hover.y - c.y, hover.x - c.x)) *
+      180 / Math.PI).toFixed(1) + '°';
+  }
+  return `L ${Math.hypot(d.x, d.y).toFixed(2)}  ∠ ${ang.toFixed(1)}°`;
+}
+
+function openDyn29(first = '') {
+  let inp = $('dynInput'),
+    k = dynKind29();
+  inp.placeholder = tr25({
+    size: 'szer.,wys.',
+    radius: 'promień',
+    angle: 'kąt °',
+    length: 'długość lub dX,dY'
+  } [k]);
+  inp.hidden = false;
+  inp.value = first;
+  let sp = screen29 || (hover ? screen(hover) : pt(width / 2, height / 2));
+  inp.style.left = Math.min(Math.max(4, sp.x + 14), Math.max(4, width - 170)) + 'px';
+  inp.style.top = Math.min(Math.max(4, sp.y + 10), Math.max(4, height - 34)) + 'px';
+  inp.focus();
+  draw();
+}
+
+function closeDyn29() {
+  $('dynInput').hidden = true;
+  $('dynInput').value = '';
+  cv.focus();
+  draw();
+}
+
+function applyDyn29(v) {
+  v = String(v).trim().replace(/\s+/g, '');
+  if (!v || !points.length) return false;
+  let base = points.at(-1),
+    u = dynDir29(base),
+    k = dynKind29(),
+    q;
+  if (k === 'size') {
+    let [w, h] = v.replace(/^@/, '').split(/[,;x×]/).map(number);
+    if (h === undefined) h = w;
+    let d = hover ? sub(hover, base) : pt(1, 1);
+    q = addp(base, pt(w * (d.x < 0 ? -1 : 1), h * (d.y < 0 ? -1 : 1)));
+  } else if (k === 'radius') {
+    let r = number(v);
+    if (r <= 0) throw Error('Promień musi być dodatni.');
+    q = addp(points[0], mul(dynDir29(points[0]), r));
+  } else if (k === 'angle') {
+    let deg = number(v.replace(/[°<]/g, ''));
+    if (tool === 'rotate') {
+      if (!selected.size) throw Error('Najpierw zaznacz obiekt.');
+      transform('ROTATE', deg, points[0]);
+      log(tr25('Obrócono:') + ' ' + objectsText(selected.size) + ' · ' + deg + '°');
+      points = [];
+      draw();
+      return true;
+    }
+    let c = points[0],
+      st = Math.atan2(points[1].y - c.y, points[1].x - c.x);
+    q = polar(c, dist(c, points[1]), st + deg * Math.PI / 180);
+  } else if (/[,<]/.test(v)) {
+    let t = v.replace(/^@/, ''),
+      rel;
+    if (t.includes('<')) {
+      let [l, a] = t.split('<').map(number);
+      rel = polar(pt(0, 0), l, a * Math.PI / 180);
+    } else rel = vector(t);
+    q = addp(base, rel);
+  } else {
+    let l = number(v);
+    if (l <= 0) throw Error('Długość musi być dodatnia.');
+    q = addp(base, mul(u, l));
+  }
+  if (addPoint(q) !== false) {
+    lastPoint = q;
+    hover = q;
+    $('lastPoint').textContent = `Punkt bazowy: ${q.x.toFixed(3)}, ${q.y.toFixed(3)}`;
+  }
+  return true;
+}
+$('dynInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    let v = $('dynInput').value;
+    try {
+      applyDyn29(v);
+    } catch (err) {
+      log(tr25('Błąd:') + ' ' + tr25(err.message));
+    }
+    closeDyn29();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeDyn29();
+  }
+});
+$('dynInput').addEventListener('blur', () => {
+  if (!$('dynInput').hidden) {
+    $('dynInput').hidden = true;
+    draw();
+  }
+});
+
+function nearestAt29(p) {
+  let d = 9 / scale;
+  return doc.entities.filter(visible).some(e => hit(p, e) < d);
+}
+
+// 2.9: geometry as straight segments (curves sampled) for window / crossing selection.
+function shapeSegs29(e) {
+  if (e.type === 'line') return [
+    [e.a, e.b]
+  ];
+  if (e.type === 'rect') {
+    let c = corners(e);
+    return c.map((a, i) => [a, c[(i + 1) % 4]]);
+  }
+  if (e.type === 'circle' || e.type === 'arc') {
+    let sw = e.type === 'circle' ? TAU : sweep(e.start, e.end),
+      st = e.type === 'circle' ? 0 : e.start,
+      n = Math.max(8, Math.ceil(64 * sw / TAU)),
+      pts = Array.from({
+        length: n + 1
+      }, (_, i) => polar(e.c, e.r, st + sw * i / n));
+    return pts.slice(1).map((q, i) => [pts[i], q]);
+  }
+  if (e.type === 'dim') {
+    let g = dimGeom(e);
+    return [
+      [e.a, g.a],
+      [e.b, g.b],
+      [g.a, g.b]
+    ];
+  }
+  if (e.type === 'tdim') return technicalGeom(e).lines;
+  if (e.type === 'text') {
+    let b = textBox28(e);
+    return b.map((a, i) => [a, b[(i + 1) % 4]]);
+  }
+  return [];
+}
+
+function segBox29(a, b, r) {
+  let t0 = 0,
+    t1 = 1,
+    dx = b.x - a.x,
+    dy = b.y - a.y;
+  for (let [pp, q] of [
+      [-dx, a.x - r.xmin],
+      [dx, r.xmax - a.x],
+      [-dy, a.y - r.ymin],
+      [dy, r.ymax - a.y]
+    ]) {
+    if (Math.abs(pp) < 1e-15) {
+      if (q < 0) return false;
+    } else {
+      let t = q / pp;
+      if (pp < 0) {
+        if (t > t1) return false;
+        if (t > t0) t0 = t;
+      } else {
+        if (t < t0) return false;
+        if (t < t1) t1 = t;
+      }
+    }
+  }
+  return true;
+}
+
+function boxSelect29(r, crossing) {
+  const inside = q => q.x >= r.xmin && q.x <= r.xmax && q.y >= r.ymin && q.y <= r.ymax;
+  return doc.entities.filter(visible).filter(e => {
+    let segs = shapeSegs29(e);
+    if (!segs.length) return false;
+    return crossing ? segs.some(([a, b]) => segBox29(a, b, r)) : segs.every(([a, b]) => inside(a) && inside(b));
+  }).map(e => e.id);
+}
+
+function finishBox29(b) {
+  if (Math.hypot(b.b.x - b.a.x, b.b.y - b.a.y) < 4) {
+    if (!b.shift) selected.clear();
+    refresh();
+    return;
+  }
+  let p = world(b.a),
+    q = world(b.b),
+    r = {
+      xmin: Math.min(p.x, q.x),
+      xmax: Math.max(p.x, q.x),
+      ymin: Math.min(p.y, q.y),
+      ymax: Math.max(p.y, q.y)
+    },
+    ids = boxSelect29(r, b.b.x < b.a.x);
+  if (!b.shift) selected.clear();
+  for (let id of ids) selected.add(id);
   refresh();
 }
 
@@ -1119,8 +1374,19 @@ cv.addEventListener('pointerdown', e => {
     draw();
     return;
   }
-  if (tool === 'select') pick(world(p), e.shiftKey);
-  else if (editTools28.includes(tool) && !points.length && !selected.size) {
+  if (tool === 'select') {
+    if (nearestAt29(world(p))) pick(world(p), e.shiftKey);
+    else {
+      boxSel29 = {
+        a: p,
+        b: p,
+        shift: e.shiftKey
+      };
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch {}
+    }
+  } else if (editTools28.includes(tool) && !points.length && !selected.size) {
     pick(world(p), false);
     if (selected.size) log('Zaznaczono obiekt. Wskaż punkt bazowy.');
   } else {
@@ -1138,6 +1404,12 @@ cv.addEventListener('pointermove', e => {
     draw();
     return;
   }
+  if (boxSel29) {
+    boxSel29.b = p;
+    draw();
+    return;
+  }
+  screen29 = p;
   hover = snap(world(p), gripDrag28?.id);
   $('coords').textContent = `X: ${hover.x.toFixed(2)} Y: ${hover.y.toFixed(2)} ${snapLabel}`;
   if (gripDrag28) {
@@ -1148,6 +1420,12 @@ cv.addEventListener('pointermove', e => {
 });
 
 function endDrag(e) {
+  if (boxSel29) {
+    let b = boxSel29;
+    boxSel29 = null;
+    if (e?.type === 'pointerup') finishBox29(b);
+    else draw();
+  }
   if (dragging) {
     dragging = null;
     cv.style.cursor = tool === 'pan' ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
@@ -3185,13 +3463,73 @@ function missionText() {
   $('missionText').textContent = m.custom ? (m.custom.text ? m.custom.text + '\n' : '') + tr25('Misja nauczyciela') +
     ' · ' + tr25('kryteria:') + ' ' + m.custom.criteria.length : tr25(m.builtin.text);
   $('missionResult').textContent = '';
+  overlay29 = null;
+  $('overlayToggle').hidden = true;
+  draw();
 }
 fillMissionSelect28('0');
 $('mission').onchange = missionText;
 missionText();
 
+// 2.9: overlay of missing / wrong criteria and extra objects after checking a teacher mission.
+function setOverlay29(m, r) {
+  overlay29 = r.passed === r.total ? null : {
+    missing: r.results.filter(x => !x.ok && Number.isInteger(x.index)).map(x => m.criteria[x.index]),
+    extra: new Set(r.extraIds || [])
+  };
+  $('overlayToggle').hidden = !overlay29;
+  $('overlayToggle').textContent = tr25('Ukryj podpowiedzi na rysunku');
+  draw();
+}
+
+function drawOverlay29() {
+  if (!overlay29) return;
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ff5d5d';
+  ctx.fillStyle = '#ff5d5d';
+  ctx.setLineDash([7, 5]);
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  for (let c of overlay29.missing) {
+    ctx.beginPath();
+    if (c.kind === 'line') seg(c.a, c.b);
+    else if (c.kind === 'rect') {
+      let q = [pt(c.x, c.y), pt(c.x + c.w, c.y), pt(c.x + c.w, c.y + c.h), pt(c.x, c.y + c.h)];
+      for (let i = 0; i < 4; i++) seg(q[i], q[(i + 1) % 4]);
+    } else if (c.kind === 'circle' || c.kind === 'arc') {
+      let q = screen(c.c);
+      if (c.kind === 'circle') ctx.arc(q.x, q.y, c.r * scale, 0, TAU);
+      else ctx.arc(q.x, q.y, c.r * scale, -c.start, -(c.start + sweep(c.start, c.end)), true);
+    } else if (c.kind === 'text') {
+      let q = screen(c.a);
+      ctx.moveTo(q.x + 6, q.y);
+      ctx.arc(q.x, q.y, 6, 0, TAU);
+    }
+    ctx.stroke();
+    let at = c.kind === 'line' ? c.a : c.kind === 'rect' ? pt(c.x, c.y + c.h) : c.kind === 'text' ? c.a : c.c ? polar(c
+      .c, c.r, Math.PI / 4) : null;
+    if (at) {
+      let q = screen(at);
+      ctx.fillText('✗ ' + CM28.label(c, lang27), q.x + 8, q.y - 8);
+    }
+  }
+  ctx.setLineDash([]);
+  if (overlay29.extra.size) {
+    for (let e of doc.entities.filter(x => overlay29.extra.has(x.id) && visible(x))) render(e, '#ffa64d', true);
+  }
+  ctx.restore();
+}
+$('overlayToggle').onclick = () => {
+  if (!overlay29) return;
+  overlay29.hidden = !overlay29.hidden;
+  $('overlayToggle').textContent = tr25(overlay29.hidden ? 'Pokaż podpowiedzi na rysunku' : 'Ukryj podpowiedzi na rysunku');
+  draw();
+};
+
 function checkCustom28(m) {
   let r = CM28.check(m, doc.entities.filter(visible), dimValue28, lang27);
+  setOverlay29(m, r);
   $('missionResult').textContent = `${tr25('Wynik:')} ${r.passed}/${r.total} (${r.score}%)\n` + r.results.map(x => (x
       .ok ? '✓ ' : '✗ ') + x.label + (x.ok || !x.detail ? '' : ' — ' + x.detail)).join('\n') + '\n' + tr25(r
     .passed === r.total ? 'Zadanie zaliczone!' : 'Popraw brakujące elementy.');
@@ -3419,6 +3757,11 @@ document.addEventListener('keydown', e => {
       e.preventDefault();
       redo();
     }
+    return;
+  }
+  if (dynTools29.includes(tool) && points.length && /^[0-9.,@<-]$/.test(e.key) && !e.altKey) {
+    e.preventDefault();
+    openDyn29(e.key);
     return;
   }
   let t = tools.find(x => x[2] && x[2].toLowerCase() === e.key.toLowerCase());
@@ -4222,7 +4565,7 @@ try {
 setTool('select');
 refresh();
 updateCommandHint();
-log('CAD Mechanik EDU 2.8.0 — wpisz HELP lub naciśnij F1.');
+log('CAD Mechanik EDU 2.9.0 — wpisz HELP lub naciśnij F1.');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js')
   .catch(e => log('Tryb offline PWA niedostępny: ' + e.message));
 

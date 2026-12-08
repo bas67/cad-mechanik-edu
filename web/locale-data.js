@@ -3588,3 +3588,54 @@ Object.assign(globalThis.CadLocaleData, {
     "de": "Fehler:"
   }
 });
+/* 2.9.0 window selection, dynamic input, mission overlay */
+Object.assign(globalThis.CadLocaleData, {
+  "Kliknij obiekt lub przeciągnij ramkę: w prawo – całe obiekty, w lewo – także przecinane. Shift dodaje.": {
+    "en": "Click an object or drag a box: to the right – whole objects, to the left – also crossed ones. Shift adds.",
+    "de": "Objekt anklicken oder Rahmen ziehen: nach rechts – ganze Objekte, nach links – auch geschnittene. Umschalt fügt hinzu."
+  },
+  "Wskaż początek, potem koniec – albo wpisz długość i Enter (kierunek z myszy).": {
+    "en": "Pick the start, then the end – or type a length and press Enter (direction from the mouse).",
+    "de": "Start und Ende wählen – oder Länge eingeben und Enter (Richtung von der Maus)."
+  },
+  "Wskaż środek i punkt na obwodzie – albo wpisz promień i Enter.": {
+    "en": "Pick the centre and a point on the circle – or type the radius and press Enter.",
+    "de": "Mittelpunkt und Punkt auf dem Kreis wählen – oder Radius eingeben und Enter."
+  },
+  "Wskaż dwa narożniki – albo po pierwszym wpisz szer.,wys. i Enter.": {
+    "en": "Pick two corners – or after the first one type width,height and press Enter.",
+    "de": "Zwei Ecken wählen – oder nach der ersten Breite,Höhe eingeben und Enter."
+  },
+  "szer.,wys.": {
+    "en": "width,height",
+    "de": "Breite,Höhe"
+  },
+  "kąt °": {
+    "en": "angle °",
+    "de": "Winkel °"
+  },
+  "długość lub dX,dY": {
+    "en": "length or dX,dY",
+    "de": "Länge oder dX,dY"
+  },
+  "Wartość z klawiatury": {
+    "en": "Value from keyboard",
+    "de": "Wert per Tastatur"
+  },
+  "Promień musi być dodatni.": {
+    "en": "The radius must be positive.",
+    "de": "Der Radius muss positiv sein."
+  },
+  "Długość musi być dodatnia.": {
+    "en": "The length must be positive.",
+    "de": "Die Länge muss positiv sein."
+  },
+  "Ukryj podpowiedzi na rysunku": {
+    "en": "Hide hints on the drawing",
+    "de": "Hinweise in der Zeichnung ausblenden"
+  },
+  "Pokaż podpowiedzi na rysunku": {
+    "en": "Show hints on the drawing",
+    "de": "Hinweise in der Zeichnung anzeigen"
+  }
+});

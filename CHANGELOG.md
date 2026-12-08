@@ -1,5 +1,15 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.9.0 — Zaznaczanie ramką, wpisywanie wartości, misje nauczyciela w portalu
+- Zaznaczanie ramką w narzędziu Wybierz: przeciągnięcie w prawo (niebieska ramka) zaznacza obiekty leżące w całości w ramce, w lewo (zielona, przerywana) także obiekty przecinane; Shift dodaje do zaznaczenia, kliknięcie w puste miejsce czyści zaznaczenie.
+- Wpisywanie wartości w trakcie rysowania: po pierwszym punkcie wystarczy pisać – przy kursorze pojawia się pole; długość w kierunku myszy (z ORTO poziomo/pionowo), dX,dY, długość<kąt, szer.,wys. prostokąta, promień okręgu/wielokąta/łuku, kąt łuku i obrotu; działa też w Przesuń, Kopiuj i Lustro.
+- Przy kursorze widać na żywo długość i kąt (lub wymiary prostokąta, promień).
+- Misje nauczyciela w portalu szkolnym: „Przydziel misję nauczyciela” wgrywa plik .cad-mission.json do klasy; uczeń pobiera plik misji przy zadaniu; każda oddana praca jest sprawdzana automatycznie na serwerze (wynik % i lista błędów u ucznia i nauczyciela; deklarowany wynik ucznia nie jest używany).
+- Serwerowe sprawdzanie (web/missions-lib.php) daje identyczne wyniki jak edytor – test porównawczy na losowych rysunkach.
+- Nakładka błędów w edytorze: po sprawdzeniu misji nauczyciela brakujące elementy wzoru są rysowane czerwoną przerywaną linią z opisem, zbędne obiekty na pomarańczowo; przycisk ukrywa/pokazuje podpowiedzi.
+- Baza SQLite: dwie nowe tabele (assignment_missions, submission_checks) tworzone automatycznie; istniejące dane bez zmian.
+- Pomoc F1: nowy temat „Wpisywanie wartości w trakcie rysowania”, opis zaznaczania ramką i misji w portalu; tłumaczenia EN/DE.
+
 ## 2.8.0 — Teksty, edycja myszą i misje nauczyciela
 - Tekst na rysunku: narzędzie Tekst (T), polecenia TEXT X,Y wysokość [<kąt] treść, TEXTEDIT ID treść, TEXTH wysokość; dwuklik na tekście otwiera edycję; domyślna wysokość w USTAWIENIACH.
 - Teksty działają z MOVE, COPY, ROTATE, SCALE, MIRROR i szykami, trafiają do SVG, DXF (polskie znaki jako \U+XXXX, Ø/°/± jako %%c/%%d/%%p) i do arkusza.
