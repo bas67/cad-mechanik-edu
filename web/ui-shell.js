@@ -1,4 +1,4 @@
-/* CAD Mechanik EDU 2.9.2 — interface shell: menus, panels, collapsible tool groups, toasts.
+/* CAD Mechanik EDU 2.10.0 — interface shell: menus, panels, collapsible tool groups, toasts.
    Presentation only: every action is delegated to the existing buttons handled by app.js. */
 (function() {
   'use strict';
@@ -216,7 +216,8 @@
     move: 'M8 1.5v13M1.5 8h13M8 1.5 6.2 3.3M8 1.5l1.8 1.8M8 14.5l-1.8-1.8M8 14.5l1.8-1.8M1.5 8l1.8-1.8M1.5 8l1.8 1.8M14.5 8l-1.8-1.8M14.5 8l-1.8 1.8',
     copy: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
     rotate: 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3',
-    mirror: 'M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z'
+    mirror: 'M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z',
+    paste: 'M5 2.5h6v2H5zM4 3.5H2.5v11h11v-11H12M5.5 8h5M5.5 10.5h5'
   };
 
   function icon(d) {
@@ -251,7 +252,7 @@
   document.querySelectorAll('#tools [data-tool]').forEach(b => {
     const id = b.dataset.tool;
     if (dimBox && /^dim./.test(id)) dimBox.append(b);
-    if (modBox && ['move', 'copy', 'rotate', 'mirror'].includes(id)) modBox.append(b);
+    if (modBox && ['move', 'copy', 'rotate', 'mirror', 'paste'].includes(id)) modBox.append(b);
     const m = b.textContent.match(/^(\S+)\s+(.*?)(?:\s+\(([^)]+)\))?$/);
     if (m) {
       b.textContent = '';

@@ -66,6 +66,7 @@ let doc = base(),
   gripDrag28 = null,
   boxSel29 = null,
   overlay29 = null,
+  clip210 = null,
   width = 1,
   height = 1,
   scale = 2,
@@ -96,7 +97,8 @@ const tools = [
   ['move', '✥ Przesuń', 'W', 'Zaznacz obiekty, potem wskaż punkt bazowy i punkt docelowy.'],
   ['copy', '⧉ Kopiuj', 'K', 'Zaznacz obiekty, wskaż punkt bazowy i kolejne miejsca kopii; Esc kończy.'],
   ['rotate', '↻ Obróć', 'O', 'Zaznacz obiekty, wskaż środek obrotu, punkt odniesienia i nowy kierunek.'],
-  ['mirror', '⇋ Lustro', '', 'Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).']
+  ['mirror', '⇋ Lustro', '', 'Zaznacz obiekty i wskaż dwa punkty osi symetrii (powstaje odbita kopia).'],
+  ['paste', '📋 Wklej', '', 'Wskaż miejsce wstawienia – kopia przyklei się lewym dolnym rogiem do kursora. Esc anuluje.']
 ];
 const editTools28 = ['move', 'copy', 'rotate', 'mirror'];
 const lang27 = globalThis.CadLocale?.lang || 'pl';
@@ -217,6 +219,10 @@ function activateTool(t) {
   hover = null;
   gripDrag28 = null;
   boxSel29 = null;
+  if (t === 'paste' && !clip210) {
+    log('Schowek jest pusty – najpierw skopiuj obiekty (Ctrl+C).');
+    t = tool = 'select';
+  }
   $('toolTitle').textContent = tr25(tools.find(x => x[0] === t)[1]);
   $('hint').textContent = tr25(tools.find(x => x[0] === t)[3]);
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
@@ -897,6 +903,9 @@ function draw() {
   let p = preview();
   if (p) render(p, '#ffce73', true);
   for (let ghost of editPreview28()) render(ghost, '#ffce73', true);
+  if (tool === 'paste' && clip210 && hover)
+    for (let e of clip210.entities)
+      for (let g of mapped(e, q => addp(q, sub(hover, clip210.base)))) render(g, '#ffce73', true);
   if (overlay29 && !overlay29.hidden) drawOverlay29();
   if (editTools28.includes(tool) && points.length && hover) {
     ctx.save();
@@ -1162,6 +1171,209 @@ $('dynInput').addEventListener('blur', () => {
   }
 });
 
+// 2.10: clipboard (Ctrl+C / Ctrl+X / Ctrl+V), also between drawings, tabs and the desktop app.
+const clipFormat210 = 'cad-mechanik-edu-clipboard';
+
+function clipFromSelection210() {
+  let items = doc.entities.filter(e => selected.has(e.id) && visible(e)).map(clone);
+  if (!items.length) return null;
+  let pts = items.flatMap(bounds);
+  return {
+    format: clipFormat210,
+    version: 1,
+    base: pt(Math.min(...pts.map(q => q.x)), Math.min(...pts.map(q => q.y))),
+    layers: doc.layers.filter(l => items.some(e => e.layer === l.id)).map(clone),
+    entities: items
+  };
+}
+
+function parseClip210(text) {
+  let c;
+  try {
+    c = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const n = v => typeof v === 'number' && Number.isFinite(v);
+  if (!c || c.format !== clipFormat210 || c.version !== 1 || !n(c.base?.x) || !n(c.base?.y) || !Array.isArray(c.entities) ||
+    !c.entities.length || c.entities.length > 10000 || !Array.isArray(c.layers) || c.layers.length > 100) return null;
+  return c;
+}
+
+function pasteClip210(c, offset) {
+  let next = clone(doc),
+    ids = [],
+    have = new Set(next.layers.map(l => l.id));
+  for (let l of c.layers)
+    if (l && typeof l.id === 'string' && !have.has(l.id) && next.layers.length < 100) {
+      next.layers.push(clone(l));
+      have.add(l.id);
+    }
+  for (let e of c.entities) {
+    let o = mapped(e, q => addp(q, offset))[0];
+    o.id = next.next++;
+    if (!have.has(o.layer)) o.layer = next.active;
+    next.entities.push(o);
+    ids.push(o.id);
+  }
+  commit(next, ids);
+  log(tr25('Wklejono:') + ' ' + objectsText(ids.length));
+  return ids;
+}
+
+function copySel210(cut = false) {
+  let c = clipFromSelection210();
+  if (!c) {
+    log('Najpierw zaznacz obiekt.');
+    return null;
+  }
+  clip210 = c;
+  if (cut) remove();
+  log(tr25(cut ? 'Wycięto do schowka:' : 'Skopiowano do schowka:') + ' ' + objectsText(c.entities.length));
+  return c;
+}
+
+function pasteStart210(inPlace = false) {
+  if (!clip210) return log('Schowek jest pusty – najpierw skopiuj obiekty (Ctrl+C).');
+  if (inPlace) return pasteClip210(clip210, pt(0, 0));
+  setTool('paste');
+}
+
+function editorFocus210() {
+  return !document.querySelector('dialog[open]') && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+}
+let pasteInPlace210 = false;
+document.addEventListener('copy', e => {
+  if (!editorFocus210() || !selected.size) return;
+  let c = copySel210(false);
+  if (c && e.clipboardData) {
+    e.clipboardData.setData('text/plain', JSON.stringify(c));
+    e.preventDefault();
+  }
+});
+document.addEventListener('cut', e => {
+  if (!editorFocus210() || !selected.size) return;
+  let c = clipFromSelection210();
+  if (c && e.clipboardData) {
+    e.clipboardData.setData('text/plain', JSON.stringify(c));
+    e.preventDefault();
+  }
+  copySel210(true);
+});
+document.addEventListener('paste', e => {
+  if (!editorFocus210()) return;
+  let c = parseClip210(e.clipboardData?.getData('text/plain') || '');
+  if (c) clip210 = c;
+  if (!clip210) return;
+  e.preventDefault();
+  try {
+    pasteStart210(pasteInPlace210);
+  } catch (err) {
+    log(tr25('Nie można wkleić:') + ' ' + tr25(err.message));
+  }
+  pasteInPlace210 = false;
+});
+
+// 2.10: context menu (right mouse button) on the drawing.
+function ctxClose210() {
+  $('ctxMenu').hidden = true;
+}
+
+function ctxItems210() {
+  let one = selected.size === 1 ? doc.entities.find(e => selected.has(e.id)) : null,
+    has = selected.size > 0,
+    items = [];
+  if (tool === 'poly' && points.length > 1) items.push(['Zakończ (Enter)', () => finishPath(false)], ['Zamknij kontur', () =>
+    finishPath(true)], null);
+  if (tool !== 'select') items.push(['Anuluj (Esc)', () => setTool('select')], null);
+  items.push(['Kopiuj (Ctrl+C)', () => {
+    let c = copySel210(false);
+    if (c) navigator.clipboard?.writeText?.(JSON.stringify(c)).catch(() => {});
+  }, !has], ['Wytnij (Ctrl+X)', () => {
+    let c = clipFromSelection210();
+    if (c) navigator.clipboard?.writeText?.(JSON.stringify(c)).catch(() => {});
+    copySel210(true);
+  }, !has], ['Wklej (Ctrl+V)', () => pasteStart210(false), !clip210], ['Wklej w tym samym miejscu (Ctrl+Shift+V)', () =>
+    pasteStart210(true), !clip210], null);
+  items.push(['Przesuń (W)', () => setTool('move'), !has], ['Kopiuj przez punkty (K)', () => setTool('copy'), !has], [
+    'Obróć (O)', () => setTool('rotate'), !has
+  ], ['Lustro', () => setTool('mirror'), !has], ['Usuń (Del)', () => remove(), !has]);
+  if (one?.type === 'text') items.push(['Edytuj tekst', () => editText28(one.id)]);
+  items.push(null, ['Zaznacz wszystko (Ctrl+A)', () => selectAll210()], ['Odznacz', () => {
+    selected.clear();
+    refresh();
+  }, !has], ['Dopasuj widok (F)', () => fit()]);
+  return items;
+}
+
+function selectAll210() {
+  selected = new Set(doc.entities.filter(visible).map(e => e.id));
+  refresh();
+  log(tr25('Zaznaczono:') + ' ' + objectsText(selected.size));
+}
+
+function ctxOpen210(sp) {
+  let m = $('ctxMenu');
+  m.replaceChildren();
+  for (let it of ctxItems210()) {
+    if (!it) {
+      if (m.lastChild && m.lastChild.tagName !== 'HR') m.append(document.createElement('hr'));
+      continue;
+    }
+    let b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitem');
+    b.textContent = tr25(it[0]);
+    b.disabled = !!it[2];
+    b.onclick = () => {
+      ctxClose210();
+      try {
+        it[1]();
+      } catch (err) {
+        log(tr25(err.message || String(err)));
+      }
+      draw();
+    };
+    m.append(b);
+  }
+  if (m.lastChild?.tagName === 'HR') m.lastChild.remove();
+  m.hidden = false;
+  let w = m.offsetWidth || 240,
+    h = m.offsetHeight || 320;
+  m.style.left = Math.max(4, Math.min(sp.x, width - w - 4)) + 'px';
+  m.style.top = Math.max(4, Math.min(sp.y, height - h - 4)) + 'px';
+  m.querySelector?.('button:not([disabled])')?.focus?.();
+}
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  let sp = eventPoint(e),
+    q = world(sp);
+  if (tool === 'select') {
+    let hitE = doc.entities.filter(visible).reverse().find(x => hit(q, x) < 9 / scale);
+    if (hitE && !selected.has(hitE.id)) {
+      selected = new Set([hitE.id]);
+      refresh();
+    }
+  }
+  ctxOpen210(sp);
+});
+document.addEventListener('pointerdown', e => {
+  if (!$('ctxMenu').hidden && !$('ctxMenu').contains(e.target)) ctxClose210();
+}, true);
+$('ctxMenu').addEventListener('keydown', e => {
+  let bs = [...$('ctxMenu').querySelectorAll('button:not([disabled])')],
+    i = bs.indexOf(document.activeElement);
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    ctxClose210();
+    cv.focus();
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]?.focus();
+  }
+});
+
 function nearestAt29(p) {
   let d = 9 / scale;
   return doc.entities.filter(visible).some(e => hit(p, e) < d);
@@ -1288,6 +1500,12 @@ function addPoint(p) {
       return;
     }
     if (editTools28.includes(tool)) return editPoint28();
+    if (tool === 'paste') {
+      points = [];
+      pasteClip210(clip210, sub(a, clip210.base));
+      setTool('select');
+      return;
+    }
     if (tool === 'line' && b) {
       if (dist(a, b) < 1e-8) throw Error('Punkty muszą być różne.');
       make('line', {
@@ -2825,6 +3043,16 @@ if (desktop) {
   $('storageInfo').textContent = 'Zapis automatyczny na tym komputerze. Projekty przenoś w plikach JSON.';
   desktop.onMenu(action => {
     if (action === 'updateUI') return;
+    if (action === 'pasteInPlace' || action === 'selectAllObjects') {
+      if (document.querySelector('dialog[open]')) return;
+      try {
+        action === 'pasteInPlace' ? pasteStart210(true) : selectAll210();
+      } catch (err) {
+        log(tr25(err.message));
+      }
+      draw();
+      return;
+    }
     if (action === 'help') {
       if (!$('helpDialog').open) openHelp27();
       return;
@@ -3735,6 +3963,7 @@ document.addEventListener('keydown', e => {
   }
   if ($('helpDialog').open || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
   if (e.key === 'Escape') {
+    ctxClose210();
     setTool('select');
     return;
   }
@@ -3749,7 +3978,13 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.ctrlKey || e.metaKey) {
-    if (e.key.toLowerCase() === 'z') {
+    let k210 = e.key.toLowerCase();
+    if (k210 === 'a') {
+      e.preventDefault();
+      selectAll210();
+    }
+    if (k210 === 'v') pasteInPlace210 = e.shiftKey;
+    if (k210 === 'z') {
       e.preventDefault();
       e.shiftKey ? redo() : undo();
     }
@@ -4565,7 +4800,7 @@ try {
 setTool('select');
 refresh();
 updateCommandHint();
-log('CAD Mechanik EDU 2.9.2 — wpisz HELP lub naciśnij F1.');
+log('CAD Mechanik EDU 2.10.0 — wpisz HELP lub naciśnij F1.');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js')
   .catch(e => log('Tryb offline PWA niedostępny: ' + e.message));
 

@@ -5,7 +5,7 @@ const {
 } = require('electron');
 const actions = new Set(['new', 'load', 'save', 'svg', 'dxf', 'undo', 'redo', 'fit', 'help', 'sheetUI', 'partsUI',
   'electricalUI', 'dxfImportUI', 'modelUI', 'updateUI', 'eduUI', 'examUI', 'syncUI', 'panel:tools', 'panel:right',
-  'panel:console'
+  'panel:console', 'pasteInPlace', 'selectAllObjects'
 ]);
 contextBridge.exposeInMainWorld('cadDesktop', Object.freeze({
   update: (action, ...args) => ipcRenderer.invoke('cad:update', action, ...args),

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// 2.9.2 account helpers: login throttling, deletion, bulk import (in-memory SQLite with the real schema).
+// 2.10.0 account helpers: login throttling, deletion, bulk import (in-memory SQLite with the real schema).
 function fail(string $m): never {throw new DomainException($m);}
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 $db->exec('PRAGMA foreign_keys=ON');

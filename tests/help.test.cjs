@@ -72,7 +72,7 @@ test('help assets present in HTML, PWA and Electron allowlist and test server', 
   assert.equal((html.match(/id="closeHelp"/g) || []).length, 1);
 });
 test('version bump leaves storage keys and database schema unchanged', () => {
-  assert.equal(require('../package.json').version, '2.9.2');
-  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.9.2'));
-  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.9.2'));
+  assert.equal(require('../package.json').version, '2.10.0');
+  assert.ok(read('web/sw.js').includes('cad-mechanik-edu-2.10.0'));
+  assert.ok(read('web/app.js').includes('CAD Mechanik EDU 2.10.0'));
 });

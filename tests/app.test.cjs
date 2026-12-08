@@ -909,3 +909,65 @@ test('2.9 teacher mission overlay marks missing criteria and extra objects', () 
   assert.equal(a.run('overlay29'), null);
   assert.equal(a.map.get('overlayToggle').hidden, true);
 });
+test('2.10 clipboard: copy, cut, paste at point, paste in place, between drawings', () => {
+  let a = setup();
+  a.cmd('RECT 10,10 30,20');
+  a.cmd('CIRCLE 20,15 3');
+  a.cmd('TEXT 10,22 3 Opis');
+  a.cmd('SELECT 1 2 3');
+  let c = a.run('JSON.stringify(copySel210(false))');
+  let clip = JSON.parse(c);
+  assert.deepEqual(clip.base, {
+    x: 10,
+    y: 10
+  });
+  assert.equal(clip.entities.length, 3);
+  a.run('activateTool("paste"); addPoint(pt(100,0))');
+  let d = a.data();
+  assert.equal(d.entities.length, 6);
+  let r = d.entities.find(e => e.id === 4);
+  assert.deepEqual([r.a, r.b], [{
+    x: 100,
+    y: 0
+  }, {
+    x: 120,
+    y: 10
+  }]);
+  assert.equal(a.run('tool'), 'select');
+  assert.equal(a.run('JSON.stringify([...selected])'), '[4,5,6]');
+  a.run('pasteStart210(true)');
+  assert.equal(a.data().entities.length, 9);
+  a.cmd('SELECT 1');
+  a.run('copySel210(true)');
+  assert.equal(a.data().entities.some(e => e.id === 1), false, 'cut removes');
+  // another drawing: clipboard survives, missing layer is recreated
+  a.run('let t = JSON.parse(JSON.stringify(clip210)); t.layers=[{id:"L9",name:"Obce",color:"#ff0000",visible:true}]; t.entities.forEach(e=>e.layer="L9"); clip210=t');
+  a.run('doc = {version:1,next:1,active:"0",layers:[{id:"0",name:"0",color:"#ffffff",visible:true}],entities:[]}; pasteStart210(true)');
+  d = a.data();
+  assert.equal(d.entities.length, 1);
+  assert.ok(d.layers.some(l => l.id === 'L9'));
+  assert.equal(a.run('parseClip210("nie json")'), null);
+  assert.equal(a.run('parseClip210(JSON.stringify({format:"x"}))'), null);
+  assert.ok(a.run('parseClip210(JSON.stringify(clip210))'));
+  a.run('clip210=null; activateTool("paste")');
+  assert.equal(a.run('tool'), 'select', 'paste with empty clipboard falls back');
+});
+test('2.10 context menu items follow the selection and tool', () => {
+  let a = setup();
+  a.cmd('LINE 0,0 10,0');
+  let labels = () => JSON.parse(a.run('JSON.stringify(ctxItems210().filter(Boolean).map(i=>[i[0],!!i[2]]))'));
+  let l = labels();
+  assert.deepEqual(l.find(x => x[0] === 'Kopiuj (Ctrl+C)'), ['Kopiuj (Ctrl+C)', true]);
+  assert.deepEqual(l.find(x => x[0] === 'Wklej (Ctrl+V)'), ['Wklej (Ctrl+V)', true]);
+  a.cmd('SELECT 1');
+  l = labels();
+  assert.deepEqual(l.find(x => x[0] === 'Usuń (Del)'), ['Usuń (Del)', false]);
+  a.run('activateTool("poly"); addPoint(pt(0,0)); addPoint(pt(5,0))');
+  assert.ok(labels().some(x => x[0] === 'Zakończ (Enter)'));
+  a.run('selectAll210()');
+  assert.equal(a.run('selected.size'), 1);
+  a.run('ctxOpen210(pt(10,10))');
+  assert.equal(a.map.get('ctxMenu').hidden, false);
+  a.run('ctxClose210()');
+  assert.equal(a.map.get('ctxMenu').hidden, true);
+});

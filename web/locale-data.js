@@ -3639,3 +3639,95 @@ Object.assign(globalThis.CadLocaleData, {
     "de": "Hinweise in der Zeichnung anzeigen"
   }
 });
+/* 2.10.0 clipboard and context menu */
+Object.assign(globalThis.CadLocaleData, {
+  "📋 Wklej": {
+    "en": "📋 Paste",
+    "de": "📋 Einfügen"
+  },
+  "Wskaż miejsce wstawienia – kopia przyklei się lewym dolnym rogiem do kursora. Esc anuluje.": {
+    "en": "Pick the insertion point – the copy attaches to the cursor by its lower-left corner. Esc cancels.",
+    "de": "Einfügepunkt wählen – die Kopie hängt mit der linken unteren Ecke am Cursor. Esc bricht ab."
+  },
+  "Schowek jest pusty – najpierw skopiuj obiekty (Ctrl+C).": {
+    "en": "The clipboard is empty – copy objects first (Ctrl+C).",
+    "de": "Die Zwischenablage ist leer – zuerst Objekte kopieren (Strg+C)."
+  },
+  "Wklejono:": {
+    "en": "Pasted:",
+    "de": "Eingefügt:"
+  },
+  "Wycięto do schowka:": {
+    "en": "Cut to clipboard:",
+    "de": "In die Zwischenablage ausgeschnitten:"
+  },
+  "Skopiowano do schowka:": {
+    "en": "Copied to clipboard:",
+    "de": "In die Zwischenablage kopiert:"
+  },
+  "Nie można wkleić:": {
+    "en": "Cannot paste:",
+    "de": "Einfügen nicht möglich:"
+  },
+  "Zaznaczono:": {
+    "en": "Selected:",
+    "de": "Ausgewählt:"
+  },
+  "Zakończ (Enter)": {
+    "en": "Finish (Enter)",
+    "de": "Beenden (Enter)"
+  },
+  "Zamknij kontur": {
+    "en": "Close outline",
+    "de": "Kontur schließen"
+  },
+  "Anuluj (Esc)": {
+    "en": "Cancel (Esc)",
+    "de": "Abbrechen (Esc)"
+  },
+  "Kopiuj (Ctrl+C)": {
+    "en": "Copy (Ctrl+C)",
+    "de": "Kopieren (Strg+C)"
+  },
+  "Wytnij (Ctrl+X)": {
+    "en": "Cut (Ctrl+X)",
+    "de": "Ausschneiden (Strg+X)"
+  },
+  "Wklej (Ctrl+V)": {
+    "en": "Paste (Ctrl+V)",
+    "de": "Einfügen (Strg+V)"
+  },
+  "Wklej w tym samym miejscu (Ctrl+Shift+V)": {
+    "en": "Paste in place (Ctrl+Shift+V)",
+    "de": "An Originalposition einfügen (Strg+Umschalt+V)"
+  },
+  "Przesuń (W)": {
+    "en": "Move (W)",
+    "de": "Verschieben (W)"
+  },
+  "Kopiuj przez punkty (K)": {
+    "en": "Copy by points (K)",
+    "de": "Kopieren über Punkte (K)"
+  },
+  "Obróć (O)": {
+    "en": "Rotate (O)",
+    "de": "Drehen (O)"
+  },
+  "Usuń (Del)": {
+    "en": "Delete (Del)",
+    "de": "Löschen (Entf)"
+  },
+  "Edytuj tekst": {
+    "en": "Edit text",
+    "de": "Text bearbeiten"
+  },
+  "Zaznacz wszystko (Ctrl+A)": {
+    "en": "Select all (Ctrl+A)",
+    "de": "Alles auswählen (Strg+A)"
+  },
+  "Odznacz": {
+    "en": "Deselect",
+    "de": "Auswahl aufheben"
+  }
+});
+Object.assign(globalThis.CadLocaleData, {"Lustro": {"en": "Mirror", "de": "Spiegeln"}});

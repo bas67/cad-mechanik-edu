@@ -216,7 +216,7 @@
     if (!/^[a-f0-9]{64}$/.test(t)) throw Error('Wklej 64-znakowy token z CAD Cloud.');
     await connectWith(t, $('syncRemember').checked);
   });
-  // 2.9.2: web editor on the portal's own server – connect automatically with the logged-in portal account.
+  // 2.10.0: web editor on the portal's own server – connect automatically with the logged-in portal account.
   async function sessionConnect() {
     if (D?.sync || user || !/^https?:$/.test(location.protocol)) return false;
     let r;

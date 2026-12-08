@@ -112,16 +112,18 @@ function createMenu() {
         type: 'separator'
       }, {
         role: 'cut',
-        label: 'Wytnij tekst'
+        label: 'Wytnij'
       }, {
         role: 'copy',
-        label: 'Kopiuj tekst'
+        label: 'Kopiuj'
       }, {
         role: 'paste',
-        label: 'Wklej tekst'
-      }, {
+        label: 'Wklej'
+      }, inPage('Wklej w tym samym miejscu', 'CmdOrCtrl+Shift+V', 'pasteInPlace'), {
+        type: 'separator'
+      }, inPage('Zaznacz wszystkie obiekty', 'CmdOrCtrl+A', 'selectAllObjects'), {
         role: 'selectAll',
-        label: 'Zaznacz cały tekst'
+        label: 'Zaznacz cały tekst w polu'
       }]
     },
     {

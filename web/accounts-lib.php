@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// CAD Mechanik EDU 2.9.2 — account helpers for the school portal: login throttling, account deletion,
+// CAD Mechanik EDU 2.10.0 — account helpers for the school portal: login throttling, account deletion,
 // bulk student import and one-time passwords. Included by edu.php; outputs nothing on its own.
 
 const CAD_LOGIN_MAX_PER_LOGIN = 8;    // failed attempts per login within the window
