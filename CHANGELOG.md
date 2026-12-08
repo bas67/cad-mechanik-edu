@@ -1,5 +1,13 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.11.0 — Kreskowanie kliknięciem, wymiary skojarzone, podgląd prac w portalu
+- Kreskowanie obszaru kliknięciem: narzędzie „▨ Kreskuj obszar” i polecenie HATCHPICK X,Y [odstęp kąt] – wystarczy kliknąć wewnątrz zamkniętego konturu. Kontur może być prostokątem, okręgiem albo dowolnym połączeniem linii i łuków (np. polilinia, rowek); wewnętrzne kontury (otwory) są automatycznie pomijane jako wyspy. Odstęp i kąt kreskowania ustawia się w USTAWIENIACH.
+- Wymiary skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) zapamiętuje je i podąża za obiektem przy przesuwaniu, obracaniu, edycji uchwytami i zmianie promienia (wymiary liniowe, równoległe, R, Ø, kątowe, otwory i gwinty). Usunięcie obiektu zostawia wymiar, ale bez skojarzenia. We WŁAŚCIWOŚCIACH wymiar pokazuje „🔗 skojarzony z #ID”.
+- Plik projektu: opcjonalne pole assoc w wymiarach (sprawdzane przy wczytywaniu); bez zmiany wersji formatu – starsze wersje programu odczytają rysunek.
+- Usuwanie obiektów przechodzi przez ten sam mechanizm zatwierdzania zmian co inne operacje (cofanie działa jak dotąd).
+- Portal: nauczyciel widzi przy każdej oddanej pracy miniaturę rysunku (podgląd SVG generowany na serwerze z kolorami i widocznością warstw), uczeń – przy swoim zadaniu; kliknięcie otwiera podgląd w pełnym rozmiarze. Podgląd ma tę samą kontrolę dostępu co pobranie projektu i nie zawiera aktywnej treści.
+- Pomoc F1, podręczniki i tłumaczenia (PL/EN/DE) uzupełnione; nowe testy tests/preview.test.php.
+
 ## 2.10.0 — Schowek i menu pod prawym przyciskiem
 - Schowek: Ctrl+C kopiuje zaznaczone obiekty, Ctrl+X wycina, Ctrl+V wkleja z podglądem przy kursorze (kliknięcie = miejsce wstawienia, punkt bazowy to lewy dolny róg kopii), Ctrl+Shift+V wkleja w tym samym miejscu.
 - Kopiowanie działa między rysunkami, kartami przeglądarki i oknami programu (format JSON w schowku systemowym); brakujące warstwy są odtwarzane z kolorem i nazwą.

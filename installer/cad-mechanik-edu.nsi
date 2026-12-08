@@ -1,8 +1,8 @@
 ﻿; CAD Mechanik EDU – instalator Windows x64
 ;
 ; Dwa warianty z jednego skryptu:
-;   bieżący użytkownik (domyślnie):  makensis -DVERSION=2.10.0 -DSRC=..\dist\win-unpacked -DOUT=...Setup-x64.exe cad-mechanik-edu.nsi
-;   cała pracownia (administrator):  makensis -DALLUSERS -DVERSION=2.10.0 -DSRC=... -DOUT=...Setup-AllUsers-x64.exe cad-mechanik-edu.nsi
+;   bieżący użytkownik (domyślnie):  makensis -DVERSION=2.11.0 -DSRC=..\dist\win-unpacked -DOUT=...Setup-x64.exe cad-mechanik-edu.nsi
+;   cała pracownia (administrator):  makensis -DALLUSERS -DVERSION=2.11.0 -DSRC=... -DOUT=...Setup-AllUsers-x64.exe cad-mechanik-edu.nsi
 ;
 ; Cicha instalacja:   Setup.exe /S            (opcjonalnie /D=C:\Sciezka – musi być ostatnim parametrem, bez cudzysłowów)
 ; Cicha deinstalacja: "Odinstaluj CAD Mechanik EDU.exe" /S
@@ -13,7 +13,7 @@ SetCompressorDictSize 64
 ManifestDPIAware true
 
 !ifndef VERSION
-  !define VERSION "2.10.0"
+  !define VERSION "2.11.0"
 !endif
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"
