@@ -452,3 +452,7 @@ body.credentials .card p {
   border-color: #e8a33d;
   background: rgba(232, 163, 61, .12)
 }
+
+.muted {
+  color: var(--muted, #8b98a5)
+}
