@@ -3830,3 +3830,15 @@ Object.assign(globalThis.CadLocaleData, {
   "GDT X,Y symbol wartość [baza baza baza]": { "en": "GDT X,Y symbol value [datum datum datum]", "de": "GDT X,Y Symbol Wert [Bezug Bezug Bezug]" },
   "DATUM X,Y litera [kąt]": { "en": "DATUM X,Y letter [angle]", "de": "DATUM X,Y Buchstabe [Winkel]" }
 });
+Object.assign(globalThis.CadLocaleData, {
+  "Otworzyć podkład od nauczyciela? Bieżący rysunek zostanie zastąpiony – cofniesz to przyciskiem Cofnij albo zapisz go wcześniej.": {
+    "en": "Open the teacher's template? The current drawing will be replaced – you can undo it with Undo or save it first.",
+    "de": "Vorlage der Lehrkraft öffnen? Die aktuelle Zeichnung wird ersetzt – mit Rückgängig machen Sie das rückgängig, oder speichern Sie vorher."
+  },
+  "Brak dostępu – zaloguj się w portalu szkolnym jako uczeń tej klasy.": {
+    "en": "Access denied – sign in to the school portal as a student of this class.",
+    "de": "Kein Zugriff – melden Sie sich im Schulportal als Schüler dieser Klasse an."
+  },
+  "podkład zadania": { "en": "assignment template", "de": "Aufgabenvorlage" },
+  "Nie udało się otworzyć podkładu": { "en": "Could not open the template", "de": "Vorlage konnte nicht geöffnet werden" }
+});

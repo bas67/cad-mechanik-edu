@@ -5687,3 +5687,29 @@ function openHelp27(dialog) {
   } else if (!$('helpDialog').open) $('helpDialog').showModal();
 }
 globalThis.CadHelpContext = helpContext27;
+
+// 2.13: podkład do zadania z portalu szkolnego – index.html#podklad=ID otwiera projekt dołączony przez nauczyciela.
+async function openTemplate213(hash = globalThis.location?.hash || '') {
+  let m = /^#podklad=(\d{1,9})$/.exec(hash);
+  if (!m || !/^https?:$/.test(globalThis.location?.protocol || '')) return false;
+  try {
+    globalThis.history?.replaceState?.(null, '', location.pathname + location.search);
+  } catch {}
+  if (doc.entities.length && !confirm(tr25(
+      'Otworzyć podkład od nauczyciela? Bieżący rysunek zostanie zastąpiony – cofniesz to przyciskiem Cofnij albo zapisz go wcześniej.'
+    ))) return false;
+  try {
+    let r = await fetch('edu.php?template=' + m[1], {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!r.ok) throw Error(r.status === 403 ? tr25('Brak dostępu – zaloguj się w portalu szkolnym jako uczeń tej klasy.') : 'HTTP ' + r.status);
+    importProject(await r.text(), tr25('podkład zadania') + ' #' + m[1]);
+    return true;
+  } catch (e) {
+    log(tr25('Nie udało się otworzyć podkładu') + ': ' + e.message);
+    return false;
+  }
+}
+globalThis.addEventListener?.('hashchange', () => openTemplate213());
+openTemplate213();

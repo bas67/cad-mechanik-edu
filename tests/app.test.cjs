@@ -1210,3 +1210,23 @@ test('2.13 symbol tools place with stored parameters', () => {
   a.run(`activateTool('dimdatum'); addPoint(pt(0, 0));`);
   assert.ok(a.data().entities.some(e => e.type === 'text' && e.text === 'A'));
 });
+
+test('2.13 opening an assignment template from the portal link', async () => {
+  let a = setup();
+  let proj = JSON.stringify({ version: 1, next: 2, active: '0', layers: [{ id: '0', name: 'Kontur', color: '#e4edf7', visible: true, locked: true }], entities: [{ id: 1, type: 'line', layer: '0', a: { x: 0, y: 0 }, b: { x: 50, y: 0 } }] });
+  a.run(`globalThis.location = { protocol: 'https:', hash: '', pathname: '/cad/index.html', search: '' };
+    globalThis.fetchCalls = [];
+    globalThis.fetch = async (u, o) => { fetchCalls.push([u, o.credentials]); return { ok: u.endsWith('=7'), status: u.endsWith('=7') ? 200 : 403, text: async () => ${JSON.stringify(proj)} }; };
+    globalThis.confirm = () => true;`);
+  assert.equal(await a.run(`openTemplate213('#podklad=7')`), true);
+  assert.equal(JSON.stringify(a.run('fetchCalls')), JSON.stringify([['edu.php?template=7', 'same-origin']]));
+  assert.equal(a.data().entities.length, 1);
+  assert.equal(a.data().layers[0].locked, true, 'locked layer kept');
+  assert.equal(await a.run(`openTemplate213('#podklad=8')`), false, '403 reported, drawing kept');
+  assert.equal(a.data().entities.length, 1);
+  assert.equal(await a.run(`openTemplate213('#cos=1')`), false, 'other hashes ignored');
+  a.run('globalThis.confirm = () => false');
+  assert.equal(await a.run(`openTemplate213('#podklad=7')`), false, 'user can cancel when drawing not empty');
+  a.run(`globalThis.location.protocol = 'cadapp:'`);
+  assert.equal(await a.run(`openTemplate213('#podklad=7')`), false, 'desktop app ignores portal links');
+});
