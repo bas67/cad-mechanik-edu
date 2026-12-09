@@ -3788,3 +3788,45 @@ Object.assign(globalThis.CadLocaleData, {
   "LAYLOCK nazwa_warstwy": { "en": "LAYLOCK layer_name", "de": "LAYLOCK Layername" },
   "LAYUNLOCK nazwa_warstwy": { "en": "LAYUNLOCK layer_name", "de": "LAYUNLOCK Layername" }
 });
+Object.assign(globalThis.CadLocaleData, {
+  "√ Chropowatość": { "en": "√ Surface roughness", "de": "√ Oberflächenrauheit" },
+  "⌖ Ramka tolerancji": { "en": "⌖ Tolerance frame", "de": "⌖ Toleranzrahmen" },
+  "▲ Znak bazy": { "en": "▲ Datum symbol", "de": "▲ Bezugszeichen" },
+  "Kliknij punkt na powierzchni – wierzchołek znaku chropowatości. Parametry: wartość, kąt, rodzaj (M/N/B).": {
+    "en": "Click a point on the surface – the tip of the roughness symbol. Parameters: value, angle, kind (M/N/B).",
+    "de": "Klicken Sie auf einen Punkt der Oberfläche – die Spitze des Rauheitszeichens. Parameter: Wert, Winkel, Art (M/N/B)."
+  },
+  "Kliknij lewy dolny róg ramki tolerancji geometrycznej. Parametry: symbol, wartość, bazy.": {
+    "en": "Click the lower left corner of the geometric tolerance frame. Parameters: symbol, value, datums.",
+    "de": "Klicken Sie auf die linke untere Ecke des Toleranzrahmens. Parameter: Symbol, Wert, Bezüge."
+  },
+  "Kliknij punkt na powierzchni bazowej. Parametry: litera i kąt (90 = ramka nad powierzchnią).": {
+    "en": "Click a point on the datum surface. Parameters: letter and angle (90 = frame above the surface).",
+    "de": "Klicken Sie auf einen Punkt der Bezugsfläche. Parameter: Buchstabe und Winkel (90 = Rahmen über der Fläche)."
+  },
+  "Chropowatość: wartość [kąt] [M – z usuwaniem materiału | N – bez usuwania | B – podstawowy]": {
+    "en": "Roughness: value [angle] [M – material removal | N – no removal | B – basic]",
+    "de": "Rauheit: Wert [Winkel] [M – mit Materialabtrag | N – ohne Abtrag | B – Grundsymbol]"
+  },
+  "Tolerancja: symbol (PROST, PLASK, OKR, WALC, ROWN, PROSTOP, NACH, POZ, WSPOL, SYM, BIC), wartość, bazy": {
+    "en": "Tolerance: symbol (STRAIGHTNESS, FLATNESS, CIRCULARITY, CYLINDRICITY, PARALLELISM, PERPENDICULARITY, ANGULARITY, POSITION, CONCENTRICITY, SYMMETRY, RUNOUT), value, datums",
+    "de": "Toleranz: Symbol (STRAIGHTNESS, FLATNESS, CIRCULARITY, CYLINDRICITY, PARALLELISM, PERPENDICULARITY, ANGULARITY, POSITION, CONCENTRICITY, SYMMETRY, RUNOUT), Wert, Bezüge"
+  },
+  "Znak bazy: litera [kąt]": { "en": "Datum symbol: letter [angle]", "de": "Bezugszeichen: Buchstabe [Winkel]" },
+  "Parametry": { "en": "Parameters", "de": "Parameter" },
+  "Nieznany symbol tolerancji. Użyj np. PROST, PLASK, OKR, WALC, ROWN, PROSTOP, NACH, POZ, WSPOL, SYM, BIC.": {
+    "en": "Unknown tolerance symbol. Use e.g. STRAIGHTNESS, FLATNESS, CIRCULARITY, POSITION, RUNOUT (or the Polish short names).",
+    "de": "Unbekanntes Toleranzsymbol. Verwenden Sie z. B. STRAIGHTNESS, FLATNESS, CIRCULARITY, POSITION, RUNOUT (oder die polnischen Kurznamen)."
+  },
+  "Podaj wartość chropowatości, np. Ra 3.2.": { "en": "Enter a roughness value, e.g. Ra 3.2.", "de": "Geben Sie einen Rauheitswert ein, z. B. Ra 3.2." },
+  "Rodzaj znaku: M (z usuwaniem materiału), N (bez usuwania) albo B (podstawowy).": {
+    "en": "Symbol kind: M (material removal), N (no removal) or B (basic).",
+    "de": "Zeichenart: M (mit Materialabtrag), N (ohne Abtrag) oder B (Grundsymbol)."
+  },
+  "Podaj wartość tolerancji, np. 0.05 albo Ø0.1.": { "en": "Enter a tolerance value, e.g. 0.05 or Ø0.1.", "de": "Geben Sie einen Toleranzwert ein, z. B. 0.05 oder Ø0.1." },
+  "Bazy to wielkie litery, np. A B albo A-B (najwyżej trzy).": { "en": "Datums are capital letters, e.g. A B or A-B (at most three).", "de": "Bezüge sind Großbuchstaben, z. B. A B oder A-B (höchstens drei)." },
+  "Litera bazy: jedna wielka litera, np. A.": { "en": "Datum letter: a single capital letter, e.g. A.", "de": "Bezugsbuchstabe: ein Großbuchstabe, z. B. A." },
+  "ROUGH X,Y wartość [kąt] [M|N|B]": { "en": "ROUGH X,Y value [angle] [M|N|B]", "de": "ROUGH X,Y Wert [Winkel] [M|N|B]" },
+  "GDT X,Y symbol wartość [baza baza baza]": { "en": "GDT X,Y symbol value [datum datum datum]", "de": "GDT X,Y Symbol Wert [Bezug Bezug Bezug]" },
+  "DATUM X,Y litera [kąt]": { "en": "DATUM X,Y letter [angle]", "de": "DATUM X,Y Buchstabe [Winkel]" }
+});

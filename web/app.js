@@ -95,6 +95,9 @@ const tools = [
   ['dimhorizontal', '↔ Wymiar poziomy', '', 'Dwa punkty i położenie linii wymiarowej.'],
   ['dimvertical', '↕ Wymiar pionowy', '', 'Dwa punkty i położenie linii wymiarowej.'],
   ['dimcont', '⇥ Wymiar łańcuchowy', '', 'Wskazuj kolejne punkty – każdy wymiar zaczyna się tam, gdzie skończył się poprzedni. Esc kończy.'],
+  ['dimrough', '√ Chropowatość', '', 'Kliknij punkt na powierzchni – wierzchołek znaku chropowatości. Parametry: wartość, kąt, rodzaj (M/N/B).'],
+  ['dimgdt', '⌖ Ramka tolerancji', '', 'Kliknij lewy dolny róg ramki tolerancji geometrycznej. Parametry: symbol, wartość, bazy.'],
+  ['dimdatum', '▲ Znak bazy', '', 'Kliknij punkt na powierzchni bazowej. Parametry: litera i kąt (90 = ramka nad powierzchnią).'],
   ['dimbase', '⇤ Wymiar od bazy', '', 'Wskazuj kolejne punkty – każdy wymiar mierzony jest od tej samej bazy, linie wymiarowe układają się piętrowo. Esc kończy.'],
   ['text', 'T Tekst', 'T', 'Wskaż punkt wstawienia (lewy dół napisu) i wpisz treść. Dwuklik na tekście – edycja.'],
   ['move', '✥ Przesuń', 'W', 'Zaznacz obiekty, potem wskaż punkt bazowy i punkt docelowy.'],
@@ -203,8 +206,28 @@ function remove() {
   log('Usunięto zaznaczenie.');
 }
 
+const SYMTOOLS213 = {
+  dimrough: ['ROUGH', 'Chropowatość: wartość [kąt] [M – z usuwaniem materiału | N – bez usuwania | B – podstawowy]'],
+  dimgdt: ['GDT', 'Tolerancja: symbol (PROST, PLASK, OKR, WALC, ROWN, PROSTOP, NACH, POZ, WSPOL, SYM, BIC), wartość, bazy'],
+  dimdatum: ['DATUM', 'Znak bazy: litera [kąt]']
+};
+let symArgs213 = {
+  dimrough: 'Ra 3.2 0 M',
+  dimgdt: 'PROSTOP 0.05 A',
+  dimdatum: 'A 90'
+};
+
 function setTool(t) {
   if (t !== 'area') area212 = null;
+  if (SYMTOOLS213[t]) {
+    let [cmd, q] = SYMTOOLS213[t];
+    askValue(q, symArgs213[t], v => {
+      symArgs213[t] = v.trim() || symArgs213[t];
+      activateTool(t);
+      log(tr25('Parametry') + ' ' + cmd + ': ' + symArgs213[t]);
+    });
+    return;
+  }
   if (t === 'polygon') {
     askValue('Liczba boków (3–128)', String(polygonSides), v => {
       let n = Number(v);
@@ -1770,6 +1793,11 @@ function addPoint(p) {
       return;
     }
     if (editTools28.includes(tool)) return editPoint28();
+    if (SYMTOOLS213[tool]) {
+      points = [];
+      command(SYMTOOLS213[tool][0] + ' ' + +a.x.toFixed(6) + ',' + +a.y.toFixed(6) + ' ' + symArgs213[tool]);
+      return;
+    }
     if (tool === 'dimcont' || tool === 'dimbase') {
       points = [];
       chainDim212(tool.slice(3), a);
@@ -2953,6 +2981,191 @@ const drawingLayers = {
   }
 };
 
+// 2.13: symbole rysunku warsztatowego – chropowatość (PN-EN ISO 1302), tolerancje geometryczne (PN-EN ISO 1101)
+// i znak bazy. Symbole powstają ze zwykłych linii, okręgów i tekstów (jedno cofnięcie, zaznaczone razem),
+// więc wyglądają tak samo na ekranie, w PDF, SVG i DXF.
+const GDT213 = {
+  PROSTOLINIOWOSC: ['STRAIGHTNESS', 'PROST', '—'],
+  PLASKOSC: ['FLATNESS', 'PLASK', '▱'],
+  OKRAGLOSC: ['CIRCULARITY', 'OKR', '○'],
+  WALCOWOSC: ['CYLINDRICITY', 'WALC', '⌭'],
+  ROWNOLEGLOSC: ['PARALLELISM', 'ROWN', '∥'],
+  PROSTOPADLOSC: ['PERPENDICULARITY', 'PROSTOP', '⊥'],
+  NACHYLENIE: ['ANGULARITY', 'NACH', '∠'],
+  POZYCJA: ['POSITION', 'POZ', '⌖'],
+  WSPOLOSIOWOSC: ['CONCENTRICITY', 'WSPOL', '◎'],
+  SYMETRIA: ['SYMMETRY', 'SYM', '⌯'],
+  BICIE: ['RUNOUT', 'BIC', '↗']
+};
+
+function gdtKey213(w) {
+  let u = String(w).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/Ł/g, 'L');
+  for (let [k, [en, short, sym]] of Object.entries(GDT213))
+    if (u === k || u === en || u === short || w === sym) return k;
+  throw Error('Nieznany symbol tolerancji. Użyj np. PROST, PLASK, OKR, WALC, ROWN, PROSTOP, NACH, POZ, WSPOL, SYM, BIC.');
+}
+
+// Symbol tolerancji wpisany w kwadrat o boku s, lewy dolny róg (x0, y0).
+function gdtGlyph213(k, x0, y0, s) {
+  let L = [],
+    C = [],
+    m = s * .2,
+    cx = x0 + s / 2,
+    cy = y0 + s / 2,
+    r = s * .3,
+    l = (ax, ay, bx, by) => L.push([pt(ax, ay), pt(bx, by)]);
+  if (k === 'PROSTOLINIOWOSC') l(x0 + m, cy, x0 + s - m, cy);
+  else if (k === 'PLASKOSC') {
+    let h = s * .28, d = s * .16;
+    l(x0 + m + d, cy + h / 2, x0 + s - m, cy + h / 2), l(x0 + s - m, cy + h / 2, x0 + s - m - d, cy - h / 2);
+    l(x0 + s - m - d, cy - h / 2, x0 + m, cy - h / 2), l(x0 + m, cy - h / 2, x0 + m + d, cy + h / 2);
+  } else if (k === 'OKRAGLOSC') C.push([pt(cx, cy), r]);
+  else if (k === 'WALCOWOSC') {
+    let rr = r * .62, u = pt(Math.cos(Math.PI / 3), Math.sin(Math.PI / 3)), nn = pt(-u.y, u.x), len = s * .4;
+    C.push([pt(cx, cy), rr]);
+    for (let sg of [-1, 1]) {
+      let o = addp(pt(cx, cy), mul(nn, sg * rr));
+      l(o.x - u.x * len, o.y - u.y * len, o.x + u.x * len, o.y + u.y * len);
+    }
+  } else if (k === 'ROWNOLEGLOSC') l(x0 + s * .3, y0 + m, x0 + s * .5, y0 + s - m), l(x0 + s * .5, y0 + m, x0 + s * .7, y0 + s - m);
+  else if (k === 'PROSTOPADLOSC') l(x0 + m, y0 + m, x0 + s - m, y0 + m), l(cx, y0 + m, cx, y0 + s - m);
+  else if (k === 'NACHYLENIE') l(x0 + m, y0 + m, x0 + s - m, y0 + m), l(x0 + m, y0 + m, x0 + s - m, y0 + m + (s - 2 * m) * Math.tan(Math.PI / 6));
+  else if (k === 'POZYCJA') C.push([pt(cx, cy), r * .75]), l(x0 + m * .5, cy, x0 + s - m * .5, cy), l(cx, y0 + m * .5, cx, y0 + s - m * .5);
+  else if (k === 'WSPOLOSIOWOSC') C.push([pt(cx, cy), r], [pt(cx, cy), r * .5]);
+  else if (k === 'SYMETRIA') l(x0 + m, cy, x0 + s - m, cy), l(x0 + m * 1.6, cy + s * .18, x0 + s - m * 1.6, cy + s * .18), l(x0 + m * 1.6, cy - s * .18, x0 + s - m * 1.6, cy - s * .18);
+  else if (k === 'BICIE') {
+    let a = pt(x0 + m, y0 + m), b = pt(x0 + s - m, y0 + s - m), u = mul(sub(b, a), 1 / dist(a, b)), n = pt(-u.y, u.x), w = s * .15;
+    l(a.x, a.y, b.x, b.y);
+    let q1 = addp(addp(b, mul(u, -w * 1.6)), mul(n, w * .6)), q2 = addp(addp(b, mul(u, -w * 1.6)), mul(n, -w * .6));
+    l(b.x, b.y, q1.x, q1.y), l(b.x, b.y, q2.x, q2.y), l(q1.x, q1.y, q2.x, q2.y);
+  }
+  return { L, C };
+}
+
+function symHeight213() {
+  let h = Number(doc.dimStyle?.height ?? $('textHeight')?.value);
+  return h > 0 && h <= 100 ? h : 3.5;
+}
+
+// Tekst czytelny od dołu lub z prawej strony rysunku (PN-EN ISO 1302): przy kątach, w których
+// byłby „do góry nogami”, obróć go o 180° wokół jego środka.
+function readable213(t, ang) {
+  let a = Math.atan2(Math.sin(ang), Math.cos(ang));
+  if (a > -Math.PI / 2 + 1e-9 && a <= Math.PI / 2 + 1e-9) return t;
+  let w = textWidth28({ text: t.text, h: t.h, angle: 0 });
+  return { ...t, a: addp(t.a, pt(w, t.h * .75)), angle: Math.PI };
+}
+
+function symPlace213(P, ang, parts) {
+  let c = Math.cos(ang),
+    sn = Math.sin(ang),
+    W = q => pt(P.x + q.x * c - q.y * sn, P.y + q.x * sn + q.y * c),
+    items = [];
+  for (let [a, b] of parts.L || []) items.push({ type: 'line', a: W(a), b: W(b) });
+  for (let [q, r] of parts.C || []) items.push({ type: 'circle', c: W(q), r });
+  for (let t of parts.T || []) items.push({ type: 'text', a: W(t.a), h: t.h, angle: ang + (t.angle || 0), text: t.text });
+  return items.map(e => ({ ...e, layer: doc.active }));
+}
+
+// Znak chropowatości: wierzchołek w punkcie P na powierzchni, symbol nad powierzchnią przy kącie 0.
+function roughItems213(P, value, angDeg = 0, kind = 'M', h = symHeight213()) {
+  if (!validText28(value) || value.length > 40) throw Error('Podaj wartość chropowatości, np. Ra 3.2.');
+  if (!['M', 'N', 'B'].includes(kind)) throw Error('Rodzaj znaku: M (z usuwaniem materiału), N (bez usuwania) albo B (podstawowy).');
+  let t60 = Math.tan(Math.PI / 3),
+    H1 = 1.4 * h,
+    H2 = 3 * h,
+    T = pt(H2 / t60, H2),
+    text = /^[0-9.,]+$/.test(value) ? 'Ra ' + value : value,
+    tw = textWidth28({ text, h, angle: 0 }),
+    L = [[pt(0, 0), pt(-H1 / t60, H1)], [pt(0, 0), T], [T, pt(T.x + tw + h * 1.6, H2)]],
+    C = [];
+  if (kind === 'M') L.push([pt(-H1 / t60, H1), pt(H1 / t60, H1)]);
+  if (kind === 'N') C.push([pt(0, H1 * 2 / 3), H1 / 3]);
+  return symPlace213(P, angDeg * Math.PI / 180, {
+    L,
+    C,
+    T: [readable213({ a: pt(T.x + h, H2 - h * 1.3), h, text }, angDeg * Math.PI / 180)]
+  });
+}
+
+// Ramka tolerancji geometrycznej: lewy dolny róg w P; komórki: symbol | wartość | bazy.
+function gdtItems213(P, sym, value, datums = [], h = symHeight213()) {
+  let k = gdtKey213(sym);
+  if (!validText28(value) || value.length > 20) throw Error('Podaj wartość tolerancji, np. 0.05 albo Ø0.1.');
+  if (datums.length > 3 || datums.some(d => !/^[A-Z](-[A-Z])?$/.test(d))) throw Error('Bazy to wielkie litery, np. A B albo A-B (najwyżej trzy).');
+  let s = 2 * h,
+    tw = t => textWidth28({ text: t, h, angle: 0 }),
+    cells = [s, Math.max(s, tw(value) + h), ...datums.map(d => Math.max(s, tw(d) + h))],
+    W = cells.reduce((a, b) => a + b, 0),
+    L = [[pt(0, 0), pt(W, 0)], [pt(W, 0), pt(W, s)], [pt(W, s), pt(0, s)], [pt(0, s), pt(0, 0)]],
+    T = [],
+    x = 0,
+    g = gdtGlyph213(k, 0, 0, s);
+  L.push(...g.L);
+  for (let i = 0; i < cells.length; i++) {
+    if (i) L.push([pt(x, 0), pt(x, s)]);
+    let txt = i === 1 ? value : i > 1 ? datums[i - 2] : null;
+    if (txt) T.push({ a: pt(x + h * .5, h * .5), h, text: txt });
+    x += cells[i];
+  }
+  return symPlace213(P, 0, { L, C: g.C, T });
+}
+
+// Znak bazy: trójkąt na powierzchni w P, kreska i ramka z literą (ramka zawsze poziomo).
+function datumItems213(P, letter, angDeg = 90, h = symHeight213()) {
+  if (!/^[A-Z]$/.test(letter)) throw Error('Litera bazy: jedna wielka litera, np. A.');
+  let a = angDeg * Math.PI / 180,
+    u = pt(Math.cos(a), Math.sin(a)),
+    n = pt(-u.y, u.x),
+    tri = h * .7,
+    at = (al, ac) => addp(P, addp(mul(u, al), mul(n, ac))),
+    apex = at(tri * 1.2, 0),
+    stem = at(3 * h, 0),
+    s = 2 * h,
+    // środek ramki: odsunięty od końca kreski w kierunku u tak, by kreska dotykała boku ramki
+    k = Math.max(Math.abs(u.x), Math.abs(u.y)) || 1,
+    c = addp(stem, mul(u, s / 2 / k)),
+    box = [pt(c.x - s / 2, c.y - s / 2), pt(c.x + s / 2, c.y - s / 2), pt(c.x + s / 2, c.y + s / 2), pt(c.x - s / 2, c.y + s / 2)],
+    L = [[at(0, -tri), at(0, tri)], [at(0, tri), apex], [apex, at(0, -tri)], [apex, stem]];
+  // wypełnienie trójkąta kilkoma kreskami
+  for (let i = 1; i < 4; i++) L.push([at(tri * 1.2 * i / 4, -tri * (1 - i / 4)), at(tri * 1.2 * i / 4, tri * (1 - i / 4))]);
+  for (let i = 0; i < 4; i++) L.push([box[i], box[(i + 1) % 4]]);
+  let items = symPlace213(pt(0, 0), 0, { L });
+  items.push({ type: 'text', a: pt(c.x - h * .36, c.y - h * .5), h, angle: 0, text: letter, layer: doc.active });
+  return items;
+}
+
+function symbolsCommand213(cmd, a) {
+  let P = () => parsePoint(a[0]),
+    num = (v, d) => v === undefined ? d : (Number.isFinite(Number(v)) ? Number(v) : (() => { throw Error(syntax[cmd]); })());
+  if (cmd === 'ROUGH') {
+    if (a.length < 2) throw Error(syntax.ROUGH);
+    let rest = a.slice(1),
+      kind = 'M',
+      ang = 0;
+    if (/^[MNB]$/i.test(rest.at(-1)) && rest.length > 1) kind = rest.pop().toUpperCase();
+    if (rest.length > 1 && Number.isFinite(Number(rest.at(-1)))) ang = Number(rest.pop());
+    drawingBatch(roughItems213(P(), rest.join(' '), ang, kind));
+    return true;
+  }
+  if (cmd === 'GDT') {
+    if (a.length < 3 || a.length > 6) throw Error(syntax.GDT);
+    drawingBatch(gdtItems213(P(), a[1], a[2], a.slice(3).map(d => d.toUpperCase())));
+    return true;
+  }
+  if (cmd === 'DATUM') {
+    if (a.length < 2 || a.length > 3) throw Error(syntax.DATUM);
+    drawingBatch(datumItems213(P(), a[1].toUpperCase(), num(a[2], 90)));
+    return true;
+  }
+  return false;
+}
+Object.assign(syntax, {
+  ROUGH: 'ROUGH X,Y wartość [kąt] [M|N|B]',
+  GDT: 'GDT X,Y symbol wartość [baza baza baza]',
+  DATUM: 'DATUM X,Y litera [kąt]'
+});
+
 function drawingBatch(items) {
   let next = clone(doc),
     ids = [];
@@ -3269,6 +3482,7 @@ function executeCommand(cmd, a) {
   }
   if (electricalCommand(cmd, a)) return;
   if (partsCommand(cmd, a)) return;
+  if (symbolsCommand213(cmd, a)) return;
   if (drawingCommand(cmd, a)) return;
   if (dimensionCommand(cmd, a)) return;
   if (advanced(cmd, a)) return;
@@ -3416,7 +3630,7 @@ function executeCommand(cmd, a) {
     }
     case 'POINT':
       count(a, 1);
-      if (!['line', 'rect', 'circle', 'arc', 'dim', 'dimaligned', 'dimhorizontal', 'dimvertical', 'dimcont', 'dimbase', 'area', 'poly', 'polygon',
+      if (!['line', 'rect', 'circle', 'arc', 'dim', 'dimaligned', 'dimhorizontal', 'dimvertical', 'dimcont', 'dimbase', 'dimrough', 'dimgdt', 'dimdatum', 'area', 'poly', 'polygon',
           'measure'
         ].includes(tool)) throw Error('Wybierz narzędzie rysowania.');
       p = parsePoint(a[0]);

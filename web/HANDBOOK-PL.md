@@ -291,6 +291,24 @@ Lekcja 45 min: 5 min wprowadzenia, 10 min demonstracji, 25 min pracy ucznia, 5 m
 
 `DIMANGLE 0,0 40,0 30,30 20`
 
+### ROUGH — Znak chropowatości powierzchni
+
+`ROUGH X,Y VALUE [A] [M|N|B]`
+
+`ROUGH 30,50 Ra 3.2 0 M`
+
+### GDT — Ramka tolerancji geometrycznej
+
+`GDT X,Y SYMBOL VALUE [DATUMS]`
+
+`GDT 75,58 PROSTOP 0.05 A`
+
+### DATUM — Znak bazy
+
+`DATUM X,Y LETTER [A]`
+
+`DATUM 50,0 A -90`
+
 ### DIMCONT — Wymiarowanie łańcuchowe
 
 `DIMCONT X,Y [X,Y …]`

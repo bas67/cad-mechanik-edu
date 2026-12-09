@@ -163,9 +163,9 @@
           "de": "Bemaßung, Toleranzen und Passungen"
         },
         "body": {
-          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. DIMCONT dokłada wymiary łańcuchowo (od końca poprzedniego), DIMBASE – od wspólnej bazy z piętrowymi liniami wymiarowymi. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
-          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. DIMCONT adds chain dimensions (from the end of the previous one), DIMBASE baseline dimensions from a common base with stacked dimension lines. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
-          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. DIMCONT ergänzt Kettenmaße (ab dem Ende des vorigen Maßes), DIMBASE Bezugsmaße von einer gemeinsamen Basis mit gestaffelten Maßlinien. Maße sind assoziativ: eine an Objektpunkten (Endpunkt, Mitte, Zentrum) gesetzte Bemaßung folgt dem Objekt beim Verschieben, Bearbeiten mit Griffen und Ändern des Radius; wird das Objekt gelöscht, bleibt die Bemaßung ohne Verknüpfung erhalten (🔗 in EIGENSCHAFTEN). Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
+          "pl": "DIMH i DIMV mierzą odpowiednio poziom i pion; DIMALIGNED rzeczywistą długość. DIMD i DIMR używają ID okręgu lub łuku. DIMANGLE mierzy mniejszy kąt. DIMTOL ustawia odchyłki zaznaczonego wymiaru, DIMFIT symbol pasowania. ROUGH stawia znak chropowatości (PN-EN ISO 1302; M – z usuwaniem materiału, N – bez usuwania, B – podstawowy), GDT ramkę tolerancji geometrycznej z symbolem, wartością i bazami (PROST, PLASK, OKR, WALC, ROWN, PROSTOP, NACH, POZ, WSPOL, SYM, BIC), a DATUM znak bazy. DIMCONT dokłada wymiary łańcuchowo (od końca poprzedniego), DIMBASE – od wspólnej bazy z piętrowymi liniami wymiarowymi. Wymiary są skojarzone: wymiar postawiony w punktach charakterystycznych obiektu (koniec, środek, centrum) podąża za obiektem przy przesuwaniu, edycji uchwytami i zmianie promienia; po usunięciu obiektu wymiar zostaje, ale traci skojarzenie (🔗 we WŁAŚCIWOŚCIACH). Odchyłki normowe wymagają zewnętrznych tabel. DIMHOLE i DIMTHREAD opisują istniejące okręgi lub łuki. DIMSTYLE ustawia precyzję, wysokość tekstu, strzałkę i odstęp; DIMAPPLY stosuje styl do zaznaczonych wymiarów.",
+          "en": "DIMH and DIMV measure horizontally and vertically; DIMALIGNED measures actual length. DIMD and DIMR use the ID of a circle or arc. DIMANGLE measures the smaller angle. DIMTOL sets deviations on a selected dimension, DIMFIT its fit designation. ROUGH places a surface roughness symbol (ISO 1302; M – material removal, N – no removal, B – basic), GDT a geometric tolerance frame with symbol, value and datums (STRAIGHTNESS, FLATNESS, CIRCULARITY, CYLINDRICITY, PARALLELISM, PERPENDICULARITY, ANGULARITY, POSITION, CONCENTRICITY, SYMMETRY, RUNOUT), and DATUM a datum symbol. DIMCONT adds chain dimensions (from the end of the previous one), DIMBASE baseline dimensions from a common base with stacked dimension lines. Dimensions are associative: a dimension placed on object points (end, midpoint, centre) follows the object when it is moved, grip-edited or its radius changes; if the object is deleted, the dimension stays but loses the association (🔗 in PROPERTIES). Standard deviations require external tables. DIMHOLE and DIMTHREAD annotate existing circles or arcs. DIMSTYLE sets precision, text height, arrow and gap; DIMAPPLY applies the style to selected dimensions.",
+          "de": "DIMH und DIMV messen horizontal bzw. vertikal; DIMALIGNED die tatsächliche Länge. DIMD und DIMR verwenden die ID eines Kreises oder Bogens. DIMANGLE misst den kleineren Winkel. DIMTOL setzt Abmaße der gewählten Bemaßung, DIMFIT das Passungszeichen. ROUGH setzt ein Rauheitszeichen (ISO 1302; M – mit Materialabtrag, N – ohne Abtrag, B – Grundsymbol), GDT einen Toleranzrahmen mit Symbol, Wert und Bezügen (STRAIGHTNESS, FLATNESS, CIRCULARITY, CYLINDRICITY, PARALLELISM, PERPENDICULARITY, ANGULARITY, POSITION, CONCENTRICITY, SYMMETRY, RUNOUT) und DATUM ein Bezugszeichen. DIMCONT ergänzt Kettenmaße (ab dem Ende des vorigen Maßes), DIMBASE Bezugsmaße von einer gemeinsamen Basis mit gestaffelten Maßlinien. Maße sind assoziativ: eine an Objektpunkten (Endpunkt, Mitte, Zentrum) gesetzte Bemaßung folgt dem Objekt beim Verschieben, Bearbeiten mit Griffen und Ändern des Radius; wird das Objekt gelöscht, bleibt die Bemaßung ohne Verknüpfung erhalten (🔗 in EIGENSCHAFTEN). Normabmaße erfordern externe Tabellen. DIMHOLE und DIMTHREAD beschriften vorhandene Kreise oder Bögen. DIMSTYLE setzt Genauigkeit, Texthöhe, Pfeil und Abstand; DIMAPPLY wendet den Stil auf ausgewählte Maße an."
         },
         "example": "DIMH 0,0 100,0 0,-12\nDIMANGLE 0,0 40,0 30,30 20",
         "steps": null,
@@ -1110,6 +1110,39 @@
         "example": "LAYUNLOCK Kontur",
         "topic": "selection",
         "syntax": "LAYUNLOCK NAME"
+      },
+      {
+        "cmd": "ROUGH",
+        "title": {
+          "pl": "Znak chropowatości powierzchni",
+          "en": "Surface roughness symbol",
+          "de": "Oberflächenrauheitszeichen"
+        },
+        "example": "ROUGH 30,50 Ra 3.2 0 M",
+        "topic": "dimensions",
+        "syntax": "ROUGH X,Y VALUE [A] [M|N|B]"
+      },
+      {
+        "cmd": "GDT",
+        "title": {
+          "pl": "Ramka tolerancji geometrycznej",
+          "en": "Geometric tolerance frame",
+          "de": "Form- und Lagetoleranzrahmen"
+        },
+        "example": "GDT 75,58 PROSTOP 0.05 A",
+        "topic": "dimensions",
+        "syntax": "GDT X,Y SYMBOL VALUE [DATUMS]"
+      },
+      {
+        "cmd": "DATUM",
+        "title": {
+          "pl": "Znak bazy",
+          "en": "Datum symbol",
+          "de": "Bezugszeichen"
+        },
+        "example": "DATUM 50,0 A -90",
+        "topic": "dimensions",
+        "syntax": "DATUM X,Y LETTER [A]"
       },
       {
         "cmd": "DIMCONT",

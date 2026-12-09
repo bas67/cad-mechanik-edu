@@ -291,6 +291,24 @@ ELEC
 
 `DIMANGLE 0,0 40,0 30,30 20`
 
+### ROUGH — Surface roughness symbol
+
+`ROUGH X,Y VALUE [A] [M|N|B]`
+
+`ROUGH 30,50 Ra 3.2 0 M`
+
+### GDT — Geometric tolerance frame
+
+`GDT X,Y SYMBOL VALUE [DATUMS]`
+
+`GDT 75,58 PROSTOP 0.05 A`
+
+### DATUM — Datum symbol
+
+`DATUM X,Y LETTER [A]`
+
+`DATUM 50,0 A -90`
+
 ### DIMCONT — Chain dimensions
 
 `DIMCONT X,Y [X,Y …]`

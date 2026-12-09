@@ -1156,3 +1156,57 @@ test('2.12 locked layers: visible, snappable, not selectable or editable', () =>
   assert.equal(a.data().entities.length, 1);
   assert.equal(a.cmd('LAYLOCK nie-ma-takiej'), false);
 });
+
+test('2.13 ROUGH, GDT and DATUM drawing symbols', () => {
+  let a = setup();
+  assert.equal(a.cmd('ROUGH 10,0 3.2'), true);
+  let d = a.data(), ents = d.entities;
+  assert.equal(d.version, 4, 'text forces version 4');
+  let lines = ents.filter(e => e.type === 'line'), txt = ents.find(e => e.type === 'text');
+  assert.equal(lines.length, 4, 'two legs, bar and material-removal line');
+  assert.equal(txt.text, 'Ra 3.2');
+  assert.ok(lines.some(l => l.a.x === 10 && l.a.y === 0), 'tip touches the surface point');
+  assert.equal(JSON.stringify(a.run('[...selected]')), JSON.stringify(ents.map(e => e.id)), 'symbol selected as a group');
+  a.cmd('UNDO');
+  assert.equal(a.data().entities.length, 0, 'one undo removes the whole symbol');
+  assert.equal(a.cmd('ROUGH 0,0 Rz 6.3 90 N'), true);
+  ents = a.data().entities;
+  assert.equal(ents.filter(e => e.type === 'circle').length, 1, 'no-removal symbol has a circle');
+  assert.equal(ents.find(e => e.type === 'text').text, 'Rz 6.3');
+  assert.ok(Math.abs(ents.find(e => e.type === 'text').angle - Math.PI / 2) < 1e-12, 'rotated with the surface');
+  assert.equal(a.cmd('ROUGH 0,0 1.6 X'), true, 'unknown kind letter is treated as part of the value');
+
+  let b = setup();
+  assert.equal(b.cmd('GDT 0,0 PROSTOP 0.05 A'), true);
+  let g = b.data().entities;
+  assert.deepEqual(g.filter(e => e.type === 'text').map(e => e.text), ['0.05', 'A']);
+  assert.ok(g.filter(e => e.type === 'line').length >= 4 + 2 + 2, 'frame, separators and glyph');
+  assert.equal(b.cmd('GDT 0,20 position Ø0.1 A B C'), true);
+  assert.equal(b.cmd('GDT 0,40 płaskość 0.02'), true);
+  assert.equal(b.cmd('GDT 0,60 ⊥ 0.02 A'), true, 'unicode symbol accepted');
+  assert.equal(b.cmd('GDT 0,0 NIEZNANY 0.1'), false);
+  assert.equal(b.cmd('GDT 0,0 POZ 0.1 a b c d'), false, 'max three datums');
+  for (let k of ['PROST', 'PLASK', 'OKR', 'WALC', 'ROWN', 'PROSTOP', 'NACH', 'POZ', 'WSPOL', 'SYM', 'BIC'])
+    assert.equal(b.cmd(`GDT 0,100 ${k} 0.1`), true, k);
+
+  let c = setup();
+  assert.equal(c.cmd('DATUM 50,0 A'), true);
+  let t = c.data().entities.find(e => e.type === 'text');
+  assert.equal(t.text, 'A');
+  assert.ok(t.a.y > 6 && t.angle === 0, 'letter above the surface and upright');
+  assert.equal(c.cmd('DATUM 0,0 a 0'), true, 'lowercase letter accepted, box to the right');
+  assert.equal(c.cmd('DATUM 0,0 AB'), false);
+  // mission/DXF safe: symbols are ordinary entities that pass validation
+  assert.doesNotThrow(() => c.run(`validate(${JSON.stringify(c.data())})`));
+});
+
+test('2.13 symbol tools place with stored parameters', () => {
+  let a = setup();
+  a.run(`symArgs213.dimgdt = 'POZ Ø0.1 A B'; activateTool('dimgdt'); addPoint(pt(20, 30));`);
+  let t = a.data().entities.filter(e => e.type === 'text').map(e => e.text);
+  assert.deepEqual(t, ['Ø0.1', 'A', 'B']);
+  a.run(`activateTool('dimrough'); addPoint(pt(5, 5));`);
+  assert.ok(a.data().entities.some(e => e.type === 'text' && e.text === 'Ra 3.2'));
+  a.run(`activateTool('dimdatum'); addPoint(pt(0, 0));`);
+  assert.ok(a.data().entities.some(e => e.type === 'text' && e.text === 'A'));
+});
