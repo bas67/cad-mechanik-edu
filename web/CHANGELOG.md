@@ -1,5 +1,13 @@
 # CAD Mechanik EDU — CHANGELOG
 
+## 2.13.0 — Chropowatość, tolerancje geometryczne, znak bazy, podkład do zadania
+- Chropowatość powierzchni: narzędzie „√ Chropowatość” (sekcja WYMIAROWANIE) i polecenie ROUGH X,Y wartość [kąt] [M|N|B]. Znak wg PN-EN ISO 1302: M – z usuwaniem materiału, N – bez usuwania materiału, B – podstawowy. Liczba bez oznaczenia jest traktowana jako Ra (np. 3.2 → Ra 3.2), można też wpisać Rz 6.3. Znak obraca się do krawędzi, a tekst pozostaje czytelny od dołu lub z prawej strony rysunku.
+- Tolerancje geometryczne: narzędzie „⌖ Ramka tolerancji” i polecenie GDT X,Y symbol wartość [bazy]. Dostępne symbole: prostoliniowość, płaskość, okrągłość, walcowość, równoległość, prostopadłość, nachylenie, pozycja, współosiowość, symetria i bicie. Nazwy można podać po polsku (PROST, PLASK, OKR…), po angielsku albo znakiem Unicode. Wartość może mieć Ø, a ramka do trzech baz (np. A B C albo A-B).
+- Znak bazy: narzędzie „▲ Znak bazy” i polecenie DATUM X,Y litera [kąt]. Trójkąt stoi na powierzchni, ramka z literą jest zawsze pozioma.
+- Symbole składają się ze zwykłych linii, okręgów i tekstów. Wstawiony symbol jest zaznaczony w całości i można go przesunąć, a Cofnij usuwa go jednym krokiem. Wyglądają tak samo na ekranie, w PDF, SVG, DXF i w podglądzie w portalu. Parametry narzędzi program zapamiętuje do kolejnego wstawienia.
+- Portal: podkład do zadania. Nauczyciel dołącza do zadania projekt z edytora (np. obrys części na zablokowanej warstwie), z podglądem i możliwością zastąpienia lub usunięcia. Uczeń otwiera go przyciskiem „Otwórz w edytorze”: edytor Web pobiera plik w tej samej sesji i pyta przed zastąpieniem bieżącego rysunku, który można przywrócić przyciskiem Cofnij. Dla programu desktop jest „Pobierz plik”. Nowa tabela assignment_templates dodaje się w bazie automatycznie.
+- Pomoc F1, podręczniki i tłumaczenia (PL/EN/DE) uzupełnione; nowe testy symboli i otwierania podkładu.
+
 ## 2.12.0 — Pole i obwód, wymiarowanie łańcuchowe i od bazy, blokowanie warstw, prace w ZIP
 - Pole i obwód: narzędzie „⬚ Pole i obwód” i polecenie AREA X,Y. Po kliknięciu wewnątrz zamkniętego konturu program podaje pole bez otworów, obwód konturu, liczbę i obwód otworów oraz środek ciężkości. Łuki i okręgi są liczone dokładnie (bez przybliżania wielokątem). Mierzony obszar jest podświetlony, a środek ciężkości zaznaczony.
 - Wymiarowanie łańcuchowe i od bazy: DIMCONT (DCO) i DIMBASE (DBA) oraz narzędzia „⇥ Wymiar łańcuchowy” i „⇤ Wymiar od bazy” z podglądem przy kursorze. Łańcuch zaczyna się w drugim punkcie poprzedniego wymiaru. Baza to pierwszy punkt poprzedniego wymiaru, a kolejne linie wymiarowe układają się piętrowo. Wymiarem wyjściowym jest ostatni wymiar liniowy albo zaznaczony.
